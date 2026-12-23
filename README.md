@@ -1,155 +1,163 @@
-# DealRescue AI
+<div align="center">
+  <br />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand_dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/brand_light.svg" />
+    <img alt="DealRescue AI" src="docs/assets/brand_light.svg" width="320" />
+  </picture>
 
-**Autonomous WhatsApp quotation recovery and deterministic commercial optimization for customized computer retailers — powered by Kipps.AI (WhatsApp Agent + Contacts/CMS), Django 5.2, and PostgreSQL 18.7.**
+  <h3>Autonomous WhatsApp quotation recovery with deterministic commercial safeguards</h3>
 
-> **Hackathon Track:** Sales Track (Kipps.AI Hackathon)
-> **Live Flags Default:** `LIVE_MODE_ENABLED = False` · `KIPPS_CONTACTS_SYNC_ENABLED = False` · **Runtime Spend:** `₹0`
-> **Accepted Engineering Baseline:** `824/824` passing PostgreSQL 18.7 tests (`edb0319`) · **Orders:** `Payment pending` (offline payment; never counted as collected revenue)
+  <p>
+    Built for customized computer retailers on <strong>Kipps.AI</strong> (WhatsApp Agent &amp; Contacts/CMS),
+    <strong>Django 5.2</strong>, and <strong>PostgreSQL 18.7</strong>.
+  </p>
+
+  <p>
+    <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-1d4ed8?style=flat-square" /></a>
+    <img alt="PostgreSQL Tests: 824/824" src="https://img.shields.io/badge/PostgreSQL%20Tests-824%2F824-0f172a?style=flat-square" />
+    <img alt="Kipps.AI Track: Sales" src="https://img.shields.io/badge/Kipps.AI-Sales%20Track-2563eb?style=flat-square" />
+    <img alt="Live Mode Default: Disabled" src="https://img.shields.io/badge/Live%20Mode-Disabled%20by%20Default-475569?style=flat-square" />
+  </p>
+
+  <p>
+    <a href="https://www.youtube.com/watch?v=41EZF4P6TX4"><strong>Watch 5-Minute Walkthrough (YouTube)</strong></a> &nbsp;·&nbsp;
+    <a href="#reproducible-local-setup"><strong>Quick Launch</strong></a> &nbsp;·&nbsp;
+    <a href="docs/ARCHITECTURE.md"><strong>Architecture</strong></a> &nbsp;·&nbsp;
+    <a href="docs/SCREENSHOTS.md"><strong>Screenshot Gallery</strong></a>
+  </p>
+</div>
 
 ---
 
-## Video Walkthrough (≤ 5 Minutes)
+> **Video Walkthrough (YouTube):** **[Watch the DealRescue AI Demo Walkthrough](https://www.youtube.com/watch?v=41EZF4P6TX4)**
+> Full timed script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) · One-minute launch checklist: [docs/DEMO_CHECKLIST.md](docs/DEMO_CHECKLIST.md).
 
-> **Video Status:** **PENDING RECORDING** — `[Video walkthrough link to be added immediately after recording]`
-> See **[docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)** for the timed 4 min 45 sec script and **[docs/DEMO_CHECKLIST.md](docs/DEMO_CHECKLIST.md)** for the one-minute launch checklist.
+<br />
+
+<div align="center">
+
+| Recovery Quotation Savings | Retailer-Approved Max Savings | Accepted Source Verification |
+| :---: | :---: | :---: |
+| **30.5%** | **₹21,030** | **824 Passing Tests** |
+| Demonstrated recovery scenario (`₹65,000 → ₹45,150`, OEM-verified) | Demonstrated retailer-approved discount scenario (`₹65,000 → ₹43,970`) | Real PostgreSQL 18.7 suite at the accepted source checkpoint (`edb0319`) |
+
+</div>
+
+<br />
+
+<p align="center">
+  <img src="docs/assets/screenshots/hero_operations_dashboard.png" alt="DealRescue AI Retailer Operations Dashboard showing a stalled ₹65,000 custom-PC quotation with 0 stock reserved" width="100%" />
+</p>
+<p align="center">
+  <em>Retailer Operations Console against isolated <code>dealrescue_demo</code> — stalled ₹65,000 custom-PC quotation (not an order; 0 stock reserved).</em>
+</p>
 
 ---
 
-## Working Demo — Quick Launch
+## Problem & Solution
 
-Run the complete interactive custom-PC recovery and retailer discount intervention demo locally against an isolated `dealrescue_demo` PostgreSQL database (zero external API calls, zero spend):
+When a custom-PC buyer receives an itemized ₹65,000 build quotation and goes silent, retailers lose high-value deals that standard e-commerce cart recovery cannot handle:
 
-```sh
-# 1. Start the project-local PostgreSQL 18.7 cluster (port 5433) and apply demo migrations
-env -i PATH=/usr/bin:/bin:/opt/homebrew/bin HOME=$HOME USER=$USER \
-  DEALRESCUE_ENV=demo DEALRESCUE_DB_ROLE=owner .venv/bin/python manage.py migrate
+- **Blanket coupons destroy thin hardware margins** across CPUs, motherboards, RAM, SSDs, power supplies, and monitors.
+- **Unguided substitutions break hardware compatibility** across sockets, chipsets, BIOS revisions, DDR4/DDR5 QVL, thermal limits, and PSU wattage.
+- **Unconstrained chatbots fabricate commercial terms**, promising out-of-stock SKUs, unverified configurations, or unauthorized discounts.
 
-# 2. Reset both repeatable OEM demonstration journeys cleanly
-env -i PATH=/usr/bin:/bin:/opt/homebrew/bin HOME=$HOME USER=$USER \
-  DEALRESCUE_ENV=demo .venv/bin/python manage.py prepare_stalled_demo --reset
-env -i PATH=/usr/bin:/bin:/opt/homebrew/bin HOME=$HOME USER=$USER \
-  DEALRESCUE_ENV=demo .venv/bin/python manage.py prepare_discount_demo --reset
+**DealRescue AI separates conversational intelligence from commercial authority.** Kipps.AI conducts natural WhatsApp negotiations, handles native human handoff, and mirrors deal stages in Kipps Contacts. Django 5.2 and PostgreSQL 18.7 remain the sole authority for INR integer-paise pricing, line-level half-up GST, dual gross-margin floors, 7-area OEM compatibility verification, consent/`STOP` precedence, and atomic inventory reservations.
 
-# 3. Launch the local Retailer Operations Console & Demo Simulator
-env -i PATH=/usr/bin:/bin:/opt/homebrew/bin HOME=$HOME USER=$USER \
-  DEALRESCUE_ENV=demo .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload
+---
+
+## Product Capabilities
+
+### 1. Locked OEM Compatibility & Side-by-Side Quotation Optimization
+
+Model-extracted customer constraints are treated as untrusted proposals (`REQUIREMENTS_UNCONFIRMED`) until the buyer explicitly replies `CONFIRM BR-...`. Only then does a locked `FOR SHARE` optimizer enumerate OEM-verified AMD AM4 and Intel LGA1700 builds, rejecting cheaper 8 GB builds that violate a 16 GB minimum and ranking feasible options by lowest payable price, preferences met, fewer changed roles, and canonical SKU order.
+
+In the verified demonstration scenario (`DR-OEM-STALLED`, budget ≤ ₹54,000 incl. delivery, ≥ 16 GB RAM, verified PIN `560001`, customer owns monitor), DealRescue optimizes a **₹65,000.00** Ryzen 5 5600GT quotation into an OEM-verified **₹45,150.00** Intel Core i5-12400 build (including ₹249.99 delivery and GST) — **saving ₹19,850.00** without breaching retailer margin floors.
+
+<p align="center">
+  <img src="docs/assets/screenshots/feature_quotation_comparison.png" alt="Side-by-side comparison of ₹65,000 original quotation and ₹45,150 optimized quotation with component substitutions" width="100%" />
+</p>
+
+### 2. Explicit Confirmation, Atomic Inventory Reservation & Human Discount Control
+
+Orders are created only upon exact customer acceptance (`CONFIRM Q-...`). Inside a single PostgreSQL transaction, DealRescue re-checks consent, expiry, margins, compatibility, and stock — creating a **`Payment pending`** order (never counted as collected revenue) and reserving exact component SKUs (`Inventory.reserved == SUM(active holds)` enforced by deferred triggers). Replaying the same confirmation returns `ALREADY_CONFIRMED` with zero duplicates.
+
+When a customer requests an extra price concession (`DR-OEM-DISCOUNT`), DealRescue has **no autonomous discount tool**: it pauses automation, opens an Action Inbox case, and requires permission-gated Django Admin approval. An approved ₹1,000 net discount on `CPU-I5-12400` atomically supersedes `v2` and presents immutable replacement `Q-DR-OEM-DISCOUNT-v3` at **₹43,970.00** (saving **₹21,030.00** total); margin-breaching discounts are refused with `HTTP 403`.
+
+<p align="center">
+  <img src="docs/assets/screenshots/feature_order_reservation.png" alt="Confirmed payment-pending order at ₹45,150 with active 6-SKU inventory reservation and chronological audit trail" width="100%" />
+</p>
+
+> See **[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)** for additional genuine views, including the Simulated Customer Console, Retailer Action Inbox, and the ₹43,970 staff-approved discount replacement workflow.
+
+---
+
+## Recovery Workflow
+
+```mermaid
+flowchart LR
+    A["1. Stalled Quotation<br/>Issued · ₹65,000<br/>0 stock reserved"] --> B["2. Compliant Outreach<br/>Consent &amp; STOP check<br/>1 initial send/deal"]
+    B --> C["3. Confirmed Brief<br/>Customer replies<br/>CONFIRM BR-..."]
+    C --> D["4. OEM Optimizer<br/>Locked FOR SHARE<br/>7-area compatibility"]
+    D --> E["5. Immutable Offer<br/>₹45,150 incl. GST<br/>&amp; verified delivery"]
+    E -->|Exact CONFIRM Q-...| F["6A. Atomic Order<br/>Payment pending<br/>6 core SKUs held"]
+    E -->|Extra concession| G["6B. Retailer Inbox<br/>Automation paused<br/>Margin-safe discount"]
+    G -->|Staff approves| E
 ```
 
-Sign in at `http://127.0.0.1:8000/accounts/login/` as `demo-retailer` (using your local `.env.demo` password) and open:
-- **Operations Overview:** `http://127.0.0.1:8000/dashboard/`
-- **Main Recovery Journey (`DR-OEM-STALLED`):** `http://127.0.0.1:8000/dashboard/demo-simulator/DR-OEM-STALLED/`
-- **Retailer Discount Intervention (`DR-OEM-DISCOUNT`):** `http://127.0.0.1:8000/dashboard/demo-simulator/DR-OEM-DISCOUNT/`
+---
+
+## Kipps.AI Integration (`SAVE` → `ACTION` → `FOLLOW-UP`)
+
+DealRescue integrates **both** Kipps platform pillars — **Kipps WhatsApp Agent** and **Kipps Contacts / CMS** — while keeping PostgreSQL as the sole commercial and consent authority.
+
+### Automated 3-Stage Workflow
+
+| Stage | Kipps Platform Pillar | Automated Backend Behavior |
+| :--- | :--- | :--- |
+| **SAVE** | **Kipps Contacts / CMS** | PostgreSQL persists customer, consent, stalled quotation, and confirmed requirements. `process_recoveries` / `sync_kipps_contacts` exact-matches the existing Kipps contact by normalized E.164 phone (rejecting ambiguous matches) and projects 6 non-sensitive `dr_*` custom fields and 5 `dealrescue-*` tags one-way outside DB transactions. |
+| **ACTION** | **Kipps WhatsApp Agent** | Kipps invokes 7 Bearer-authenticated HTTPS endpoints (`config/urls_kipps_public.py`; Admin/Dashboard stay loopback-only `404`): `get_deal_context`, `find_alternatives`, `create_revised_quote`, `present_original_offer`, `confirm_order`, `escalate_deal`, and `close_recovery`. Price concessions escalate to the Action Inbox and Kipps native **`Assign to Human Agent`**. |
+| **FOLLOW-UP** | **Worker + Contacts Filter** | `process_recoveries` dispatches compliant stalled-quote outreach, reconciles delivery status, and flags unpaid holds after 24h (`review_overdue`). `query_followup_segment()` filters `stalled`, `escalated`, and `order_pending` Kipps contacts via Tag UUIDs (`POST /api/v1/contacts/filter/`), excludes `dealrescue-opted-out`, and **independently revalidates local PostgreSQL consent** before action. |
+
+<details>
+<summary><strong>Seven Approved Kipps WhatsApp Functions &amp; Six Contacts Fields</strong></summary>
+
+- **WhatsApp Functions (`POST /api/v1/kipps/...`):** `get_deal_context`, `find_alternatives`, `create_revised_quote`, `present_original_offer`, `confirm_order`, `escalate_deal`, `close_recovery`. No autonomous discount or inventory-release function exists.
+- **Contacts Custom Fields:** `dr_deal_ref`, `dr_recovery_stage`, `dr_quote_ref`, `dr_quote_payable_inr`, `dr_order_ref`, `dr_escalation_case` (zero wholesale costs, margins, raw street addresses, or acceptance secrets).
+- **Contacts Lifecycle Tags:** `dealrescue-stalled`, `dealrescue-recovery-active`, `dealrescue-escalated`, `dealrescue-order-pending`, `dealrescue-opted-out` (existing Kipps fields, unrelated tags, and staff assignees are preserved untouched).
+
+</details>
 
 ---
 
-## Genuine Product Screenshots
+## System Architecture
 
-*All screenshots below are real Chromium captures from the running Django + PostgreSQL application against isolated `dealrescue_demo` (zero fabricated numbers or fake WhatsApp screenshots).*
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="DealRescue AI System Architecture Diagram showing Kipps WhatsApp Agent, Kipps Contacts/CMS, Seven-Function Django Backend, PostgreSQL 18.7 Authority, and Retailer Operations Console" width="100%" />
+</p>
 
-| Operations Overview & Stalled ₹65,000 Quote | Optimized Alternatives & Rejected 8 GB Builds |
-|---|---|
-| ![Retailer Operations Overview showing stalled ₹65,000 quotation](docs/assets/screenshots/01_retailer_overview_stalled.png) | ![Simulated Customer Console showing ranked Intel i5-12400 ₹45,150 and rejected 8 GB builds](docs/assets/screenshots/03_optimized_alternatives_console.png) |
-
-| Confirmed Payment-Pending Order (`₹45,150`) | Retailer Action Inbox (`Simulated only`) |
-|---|---|
-| ![Deal Workspace showing ₹65,000 to ₹45,150 savings and 6 reserved SKUs](docs/assets/screenshots/04_confirmed_payment_pending_order.png) | ![Retailer Action Inbox with price-concession escalation and pre-filled discount action](docs/assets/screenshots/05_action_inbox_escalation.png) |
-
-| Staff-Approved Discount Replacement (`₹43,970` · Saves `₹21,030`) | Stalled Quotation Detail (`0` Stock Reserved) |
-|---|---|
-| ![Deal Workspace showing retailer-approved ₹1,000 net discount replacement at ₹43,970](docs/assets/screenshots/06_discount_replacement_order.png) | ![Stalled quotation workspace before outreach showing 0 stock reserved](docs/assets/screenshots/02_stalled_quotation_workspace.png) |
+See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for canonical PostgreSQL lock order, least-privilege `runtime`/`owner` role separation, and full endpoint contracts.
 
 ---
 
-## Problem Statement
+## Engineering Highlights & Testing
 
-When a custom-PC buyer requests an itemized build quotation (for example, a ₹65,000 desktop + monitor configuration) and stops replying, electronics retailers lose high-value deals that generic e-commerce cart recovery cannot fix:
-- **Blanket coupons destroy thin hardware margins** across CPUs, motherboards, RAM, SSDs, PSUs, and monitors.
-- **Unguided part swaps break hardware compatibility** (CPU socket, chipset, BIOS revision, DDR4/DDR5 QVL, thermal cooling, PSU wattage, and chassis clearance).
-- **Autonomous chatbots hallucinate commercial terms** — inventing prices, promising incompatible or out-of-stock SKUs, or granting unauthorized discounts.
+- **Deterministic Financial & Inventory Integrity:** Integer INR paise arithmetic, line-level half-up GST, independent merchandise and merchandise+delivery margin floors, deferred PostgreSQL triggers enforcing `Inventory.reserved == SUM(active holds)`, and frozen 7-area OEM compatibility fingerprints.
+- **Strict Concurrency & Isolation:** Canonical PostgreSQL lock order across multi-connection races, per-customer session advisory locks and post-`PATCH` drift reconciliation for Contacts sync, least-privilege DML (`runtime`) vs. DDL (`owner`) database roles, and fail-closed `check_db_target` environment guards.
+- **Automated Verification:** At the accepted source checkpoint (`edb03191095bd6df9c4166fb6159ce8de0ca6ba3`), **`824/824` automated PostgreSQL 18.7 tests** passed (`0` failures, `0` errors in `187.590 s`), covering real multi-connection concurrency, trigger invariants, consent/`STOP`/decline precedence, discount floors, and mocked-HTTP Contacts sync.
+- **Stack:** Python `3.13.18` · Django `5.2.20` LTS · PostgreSQL `18.7` · Psycopg `3.3.10` · HTTPX `0.29.0` · self-contained server-rendered CSS (zero CDN/JS framework dependencies).
 
-## Solution & Business Value
-
-DealRescue AI separates **conversational intelligence** from **commercial authority**:
-- **Kipps.AI** handles natural-language WhatsApp conversations, tool calling, native human handoff, and CRM Contacts projection.
-- **Django 5.2 + PostgreSQL 18.7** acts as the **sole commercial authority** for INR integer-paise pricing, line-level half-up GST, dual gross-margin floors (merchandise and merchandise + delivery), OEM 7-area compatibility verification, verified delivery zones, consent/`STOP` precedence, and atomic inventory reservations.
-- Retailers recover stalled quotations dynamically (**saving buyers ₹19,850 – ₹21,030 without breaching margins**) while retaining full human control over price concessions and stock holds.
-
-## Core Product Features
-
-- **Stalled Quotation Tracking:** Distinguishes issued quotations (*"Not an order · 0 stock reserved"*) from confirmed orders, with automatic idle-threshold eligibility checks.
-- **Customer-Confirmed Requirement Briefs:** Model-extracted constraints are treated as untrusted proposals; optimization runs only after the buyer explicitly replies **`CONFIRM BR-...`**.
-- **Cross-Platform OEM Compatibility Optimizer:** Bounded, locked `FOR SHARE` enumeration over OEM-verified AMD AM4 and Intel LGA1700 builds (7-area BIOS/memory/storage/physical/thermal/power/graphics evidence frozen by PostgreSQL triggers), ranking feasible builds by lowest payable price, explicit preferences met, fewer changed roles, and canonical SKU order.
-- **Immutable Quotations & Atomic Reservations:** Exact **`CONFIRM Q-...`** commits a `Payment pending` order (`not revenue`) and reserves exact component SKUs inside one PostgreSQL transaction (`Inventory.reserved == SUM(active holds)` enforced by deferred triggers), with idempotent replay (`ALREADY_CONFIRMED`).
-- **Retailer Intervention & Single-Use Line Discounts:** Price-concession requests never grant autonomous discounts — they open a durable Action Inbox case, pause automation, enforce margin floors on staff approval, and issue a single-use immutable replacement quotation.
-- **Read-Only Operations Console:** Zero-lock, zero-write Operations Overview, searchable Recovery Pipeline, Action Inbox, Deal Optimization Workspace, and OEM Compatibility Ledger, paired with permission-gated Django Admin mutations.
+```sh
+env -i PATH=/usr/bin:/bin:/opt/homebrew/bin HOME=$HOME USER=$USER \
+  DEALRESCUE_ENV=test .venv/bin/python manage.py test recovery --noinput
+```
 
 ---
 
-## How We Use Kipps.AI
+## Reproducible Local Setup
 
-DealRescue integrates **both** Kipps platform pillars — **Kipps WhatsApp Agent** and **Kipps Contacts / CMS** — across an automated **SAVE → ACTION → FOLLOW-UP** sales recovery workflow while keeping PostgreSQL as the sole commercial and consent authority.
-
-### 1. Kipps WhatsApp Agent (7 Approved Functions + Native Human Handoff)
-Kipps invokes seven authenticated HTTPS JSON endpoints (`config/urls_kipps_public.py`, exposing **only** `/api/v1/kipps/*`; Admin/Dashboard/PostgreSQL stay loopback-only `HTTP 404`):
-
-| Function (`POST /api/v1/kipps/...`) | Role in Recovery Workflow |
-|---|---|
-| `get_deal_context` | Returns authoritative deal status, original/revised quotations, and confirmed requirements (**live-verified `HTTP 200` on `Q-LIVE-002`**). |
-| `find_alternatives` | Proposes deterministic requirement brief (`REQUIREMENTS_UNCONFIRMED`) or executes locked OEM build optimization after exact `CONFIRM BR-...`. |
-| `create_revised_quote` | Persists an immutable 24h revised quotation and marks it `presented` only upon verified outbound delivery. |
-| `present_original_offer` | Presents the original quotation snapshot without repricing while valid and unrevised. |
-| `confirm_order` | Atomically creates a `Payment pending` order and reserves inventory on exact `CONFIRM Q-...`; exact replay returns `ALREADY_CONFIRMED`. |
-| `escalate_deal` | Opens a durable retailer case, pauses automation, and verifies Kipps native human handoff. |
-| `close_recovery` | Closes the current deal on customer decline (preserving separate customer consent) or enforces account-wide `STOP` opt-out. |
-
-- **No autonomous discount or inventory-release function exists** in the Kipps agent toolset.
-- **Native Human Handoff:** Built-in **`Assign to Human Agent`** flips `manual_reply_enabled: true` per conversation in Kipps Inbox, suspending AI replies without affecting other customer threads (**live-verified in Q4**).
-
-### 2. Kipps Contacts / CMS (6 Custom Fields, 5 Lifecycle Tags & Follow-Up Filtering)
-Implemented via `recovery/providers/kipps_contacts.py` and `recovery/services/kipps_contacts.py` (strictly outside commercial DB transactions, protected by per-customer PostgreSQL session advisory locks and post-PATCH drift reconciliation, gated by `KIPPS_CONTACTS_SYNC_ENABLED`):
-- **Six non-sensitive operational custom fields** (`POST /api/v1/contacts/custom-fields/`): `dr_deal_ref`, `dr_recovery_stage`, `dr_quote_ref`, `dr_quote_payable_inr`, `dr_order_ref`, `dr_escalation_case` (zero wholesale costs, margins, raw street addresses, or acceptance secrets).
-- **Five namespaced lifecycle tags** (`POST /api/v1/contacts/tags/`): `dealrescue-stalled`, `dealrescue-recovery-active`, `dealrescue-escalated`, `dealrescue-order-pending`, `dealrescue-opted-out` (preserving all unrelated Kipps tags, custom fields, and staff assignments).
-- **Structured Follow-Up Filtering:** Queries `POST /api/v1/contacts/filter/` using live Tag UUIDs and custom-field filters, excludes `dealrescue-opted-out`, and **independently revalidates local PostgreSQL consent & eligibility** before marking any contact actionable.
-
-### 3. Automated `SAVE` → `ACTION` → `FOLLOW-UP` Workflow
-- **SAVE:** PostgreSQL persists the customer, consent record, stalled quotation, and confirmed requirements; `process_recoveries` (`process_pending_contact_syncs`) / `sync_kipps_contacts` matches the existing Kipps contact by exact normalized E.164 phone (rejecting ambiguous matches) and syncs authoritative `dr_*` fields + lifecycle tag (`contacts.synced` audit).
-- **ACTION:** Kipps WhatsApp Agent invokes the 7 deterministic backend functions to optimize compatible builds, present immutable offers, reserve inventory into `Payment pending` orders, or escalate price concessions to the Action Inbox & Kipps native handoff; automated Contacts sync updates the Kipps contact stage and references.
-- **FOLLOW-UP:** `process_recoveries` triggers compliant stalled-quote outreach and delivery reconciliation, flags unpaid orders after 24 hours (`review_overdue`), and `query_followup_segment()` retrieves segmented `stalled`, `escalated`, and `order_pending` Kipps contacts with mandatory local PostgreSQL consent/STOP revalidation.
-
----
-
-## Architecture Diagram
-
-![DealRescue AI System Architecture Diagram](docs/assets/architecture.svg)
-
-See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for canonical PostgreSQL lock order, least-privilege `runtime`/`owner` DB role isolation, and full endpoint contracts.
-
----
-
-## Verified Demonstration Scenario (Real Persisted Figures)
-
-All amounts below are computed dynamically from persisted OEM catalogue, tax, delivery, and margin tables in PostgreSQL (zero hardcoded totals):
-
-| Stage | Quotation / Order | Persisted Amount | Verified Outcome |
-|---|---|---|---|
-| **Original Stalled Quote (`DR-OEM-STALLED`)** | `Q-DR-OEM-STALLED-v1` | **₹65,000.00** | 7 genuine OEM parts (Ryzen 5 5600GT + B550M + 16 GB RAM + 1 TB SSD + 550W PSU + Case + 24" LG Monitor); *"Not an order · 0 stock reserved"*. |
-| **Customer Requirements Confirmed** | `BR-DR-OEM-STALLED-r1` | Budget ≤ **₹54,000.00** incl. delivery | Mandatory `≥16 GB RAM`, verified PIN `560001` (`₹249.99` incl. 18% GST), customer already owns monitor. Rejects cheaper 8 GB builds (`₹40,590.00`, `₹45,489.98`) and >₹54k 5600GT builds. |
-| **Optimized Quotation (`#1` Ranked)** | `Q-DR-OEM-STALLED-v2` | **₹45,150.00** | **Saves ₹19,850.00** — Intel Core i5-12400 + MSI PRO H610M-E DDR4 (16 GB / 500 GB) incl. delivery & GST (`#2` AMD Ryzen 5 5500GT at `₹50,049.98`). |
-| **Exact Customer Acceptance & Replay** | `ORD-62E818BFE8` | **₹45,150.00** (`Payment pending`) | **6 core Intel SKUs reserved × 1**, monitor `0` reserved; exact replay returns `ALREADY_CONFIRMED` with `0` duplicates. |
-| **Retailer Intervention (`DR-OEM-DISCOUNT`)** | `Q-DR-OEM-DISCOUNT-v3` | **₹43,970.00** | Extra concession escalates (`0` autonomous discounts); margin-violating `₹3,000` net discount **refused (`HTTP 403`)**; authorized `₹1,000` net off `CPU-I5-12400` issues `v3` (**₹21,030.00 total customer savings**), confirmed into `Payment pending` order holding 6 core SKUs. |
-
----
-
-## Technology Stack
-
-- **Backend & ORM:** Python `3.13.18`, Django `5.2.20` LTS, Psycopg `3.3.10`, HTTPX `0.29.0` (`requirements.txt`).
-- **Database:** PostgreSQL `18.7` (project-local cluster `.pgdata`/`.pgrun`, loopback port `5433`, least-privilege `runtime` & `owner` roles, `READ COMMITTED` triggers, deferred inventory constraints, session advisory locks).
-- **AI & Messaging:** Kipps.AI WhatsApp Agent (Gemini NLU + 7 API Functions + Native Human Handoff) & Kipps Contacts/CMS REST API; Cloudflare Quick Tunnel (`₹0`) for isolated HTTPS qualification.
-- **Retailer UI:** Server-rendered Django templates with a self-contained CSS design system (zero external CDN or JS framework dependencies).
-
----
-
-## Reproducible Installation & Setup
+Run the complete interactive custom-PC recovery and retailer discount intervention demo locally against an isolated `dealrescue_demo` PostgreSQL database (zero external API calls, ₹0 spend):
 
 1. **Clone the repository and install pinned dependencies:**
    ```sh
@@ -159,17 +167,17 @@ All amounts below are computed dynamically from persisted OEM catalogue, tax, de
    .venv/bin/python -m pip install -r requirements.txt
    .venv/bin/python -m pip check
    ```
-2. **Initialize a project-local PostgreSQL 18.7 cluster (port `5433`, loopback only):**
+2. **Initialize a project-local PostgreSQL 18.7 cluster (loopback port `5433`):**
    ```sh
    mkdir -p .pgrun
    initdb -D .pgdata --auth-local=peer --auth-host=scram-sha-256
    pg_ctl -D "$PWD/.pgdata" -l "$PWD/.pgrun/postgres.log" \
      -o "-p 5433 -c listen_addresses=127.0.0.1 -c unix_socket_directories=$PWD/.pgrun" -w start
    ```
-3. **Configure isolated databases, roles & local environment files:**
+3. **Configure isolated databases, roles, and local environment files:**
    - Provision `dealrescue_demo` / `dealrescue_test` / `dealrescue_dev` with separate `dealrescue_<env>` (DML-only) and `dealrescue_<env>_owner` (DDL-only) roles and durable purpose markers (`ALTER DATABASE ... SET dealrescue.purpose = '<env>'`; `ALTER SYSTEM SET dealrescue.cluster_id = '...'`).
    - Copy `.env.example` to `.env.demo` (and create `.env.demo.owner` with `DB_OWNER_USER` / `DB_OWNER_PASSWORD`, `chmod 0600`).
-4. **Verify target identity, apply migrations, and launch the isolated demo:**
+4. **Verify target identity, apply migrations, reset both OEM demos, and launch:**
    ```sh
    env -i PATH=/usr/bin:/bin:/opt/homebrew/bin HOME=$HOME USER=$USER \
      DEALRESCUE_ENV=demo .venv/bin/python manage.py check_db_target
@@ -183,45 +191,33 @@ All amounts below are computed dynamically from persisted OEM catalogue, tax, de
      DEALRESCUE_ENV=demo .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload
    ```
 
----
-
-## Testing & Validation
-
-At the accepted source checkpoint (`edb03191095bd6df9c4166fb6159ce8de0ca6ba3`), the full automated PostgreSQL 18.7 regression suite passed **`824/824` tests** (`0` failures, `0` errors in `187.590 s`), including real multi-connection PostgreSQL concurrency races, trigger/role-isolation tests, discount/decline/STOP authority tests, and mocked-HTTP Kipps Contacts synchronization & filtering tests:
-
-```sh
-env -i PATH=/usr/bin:/bin:/opt/homebrew/bin HOME=$HOME USER=$USER \
-  DEALRESCUE_ENV=test .venv/bin/python manage.py test recovery --noinput
-```
+Sign in at `http://127.0.0.1:8000/accounts/login/` as `demo-retailer` (using your local `.env.demo` password):
+- **Operations Overview:** `http://127.0.0.1:8000/dashboard/`
+- **Main Recovery Journey (`DR-OEM-STALLED`):** `http://127.0.0.1:8000/dashboard/demo-simulator/DR-OEM-STALLED/`
+- **Retailer Discount Intervention (`DR-OEM-DISCOUNT`):** `http://127.0.0.1:8000/dashboard/demo-simulator/DR-OEM-DISCOUNT/`
 
 ---
 
-## Live vs. Simulated Qualification Matrix
+## Live Qualification Status & Limitations
 
-| Capability | Status | Scope & Verified Evidence |
-|---|---|---|
-| **WhatsApp Context Invocation (`Q0` / `Q1` / `Q3 Context-Only`)** | **Live Verified (`PASS`)** | Real customer WhatsApp message → Kipps AI → Cloudflare HTTPS → `POST /api/v1/kipps/get_deal_context HTTP/1.1 200 1372` returning `Q-LIVE-002` (`₹65,000`), persisted `ProviderConversation` + `ProviderInboundMessage`, `5/5` private routes & `6/6` other functions `404` ([q3_live_whatsapp_context.md](docs/evidence/q3_live_whatsapp_context.md)). |
-| **Native Human Handoff (`Q4`)** | **Live Verified (`PASS`)** | Real WhatsApp `Assign to Human Agent` flipped `manual_reply_enabled: false → true` per conversation only, verified `251.5 s` zero-reply AI suspension (`0.0` credits), and clean restoration `true → false` ([q4_live_native_handoff.md](docs/evidence/q4_live_native_handoff.md)). |
-| **Kipps Contacts Sync & Filtering (`Q5`)** | **Live Verified (`PASS`, Scoped)** | Created 6 `dr_*` custom fields & 5 `dealrescue-*` tags; exact-matched & patched `DEAL-LIVE-002` (`Q-LIVE-002`, `₹65,000`, truthful `waiting_idle`), verified `noop_already_synced` replay, dual `HTTP 200` read-back, positive `dr_deal_ref` filter (`count=1`), and Tag-UUID stalled-segment exclusion (`0.0` credits, `498.9` remaining; [q5_live_contacts_sync.md](docs/evidence/q5_live_contacts_sync.md)). |
-| **Automated Multi-Customer Contacts Worker** | **Locally Verified (PostgreSQL + Mock HTTP)** | Verified multi-cycle >25-customer batching, 2-connection PostgreSQL advisory-lock serialization, delayed stale-PATCH convergence, and live pending `STOP` precedence in `recovery/tests/`. |
-| **End-to-End Transactional Commercial Recovery** | **Simulated (`dealrescue_demo`)** | Full stalled quote → outreach → confirmed brief → optimization → immutable offer → `Payment pending` order + 6-SKU reservation → retailer discount intervention verified end-to-end with `SIMULATED` badges. |
-| **Live Proactive WhatsApp Templates (`Q2` / Full `Q3`)** | **Externally Blocked** | All 3 submitted Meta WhatsApp templates remain `PENDING` Meta review (`LIVE_MODE_ENABLED = False`). |
+DealRescue separates **previously verified live Kipps provider evidence** from **isolated simulated commercial execution**:
 
----
+| Capability | Status | Evidence & Scope |
+| :--- | :--- | :--- |
+| **Live WhatsApp Context (`Q0` / `Q1` / `Q3 Context-Only`)** | **Live Verified (`PASS`)** | Real WhatsApp inquiry → Kipps AI → Cloudflare HTTPS → `POST /api/v1/kipps/get_deal_context HTTP 200` returning `Q-LIVE-002` (`₹65,000`), private routes & other 6 functions `404` ([Q3 evidence](docs/evidence/q3_live_whatsapp_context.md)). |
+| **Live Native Human Handoff (`Q4`)** | **Live Verified (`PASS`)** | Real `Assign to Human Agent` flipped `manual_reply_enabled: false → true` per thread, verified `251.5 s` zero-reply AI suspension (`0.0` credits), and restored cleanly ([Q4 evidence](docs/evidence/q4_live_native_handoff.md)). |
+| **Live Kipps Contacts Sync & Filter (`Q5`)** | **Live Verified (`PASS`, Scoped)** | Provisioned 6 `dr_*` fields & 5 `dealrescue-*` tags; synced `DEAL-LIVE-002` (`waiting_idle`), verified `noop_already_synced` replay, dual `HTTP 200` read-back, and Tag-UUID filtering (`0.0` credits; [Q5 evidence](docs/evidence/q5_live_contacts_sync.md)). |
+| **End-to-End Transactional Recovery** | **Simulated (`dealrescue_demo`)** | Full stalled quote → brief → optimization → immutable offer → `Payment pending` order + 6-SKU hold → staff discount verified with explicit `SIMULATED` badges. |
+| **Live Proactive WhatsApp Templates (`Q2` / Full `Q3`)** | **Externally Blocked** | All 3 submitted Meta templates remain `PENDING` Meta review (`LIVE_MODE_ENABLED = False`). |
 
-## Known Limitations
+**Key limitations:** Live mode and Contacts sync default to `False`; live caller binding is scoped to a single-customer `QualificationRun` (not unrestricted multi-customer production auth); non-empty Contacts tag `PATCH` arrays are verified in mocked-HTTP tests only; orders are `Payment pending` (no online payment collection); wholesale costs, 8% margin floor, and stock counts are demonstration retailer settings.
 
-- **Pending Meta template approval:** Proactive live WhatsApp outreach, brief, and offer templates await Meta approval; live transactional mode stays disabled by default (`LIVE_MODE_ENABLED = False`).
-- **Restricted live caller binding:** Because Kipps injects zero signed caller metadata into API Function payloads, live execution uses single-customer `QualificationRun` binding with cross-customer exclusion — **not** unrestricted multi-customer production caller authentication.
-- **Unverified live non-empty Contacts tag `PATCH` format:** Live Q5 truthfully synced `DEAL-LIVE-002` in `waiting_idle` (`tags: []`); attaching non-empty tag arrays via `PATCH` is verified in mocked-HTTP tests and must be confirmed live before enabling `KIPPS_CONTACTS_SYNC_ENABLED = True`.
-- **Demonstration retailer assumptions:** OEM hardware specs, part numbers, BIOS prerequisites, and observed Indian retail prices are genuine; wholesale costs, `8%` margin floor, `₹249.99` local delivery fee, and stock counts are demonstration-only settings.
-- **No payment collection / not unrestricted production-ready:** Orders are `Payment pending` (not revenue); see **[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)** for full disclosures.
+Full qualification matrix and disclosures: **[docs/QUALIFICATION_SUMMARY.md](docs/QUALIFICATION_SUMMARY.md)** · **[docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)**.
 
 ---
 
-## Author, License & Attribution
+## Author & License
 
 - **Author:** Ankit Kumar Singh
-- **License:** MIT License (`Copyright (c) 2026 Ankit Kumar Singh`) — see **[LICENSE](LICENSE)**.
-- **Provenance:** Clean public hackathon release snapshot prepared from accepted engineering checkpoint `edb03191095bd6df9c4166fb6159ce8de0ca6ba3` (see **[docs/RELEASE_PROVENANCE.md](docs/RELEASE_PROVENANCE.md)**).
-- **Third-Party Attribution:** Built with Django (BSD-3-Clause), PostgreSQL (PostgreSQL License), Psycopg 3 (LGPL-3.0), HTTPX / AnyIO / httpcore / h11 (BSD-3-Clause / MIT), and the Kipps.AI platform APIs. All third-party components retain their respective licenses.
+- **License:** [MIT License](LICENSE) (`Copyright (c) 2026 Ankit Kumar Singh`)
+- **Provenance & Third-Party Notices:** Clean public release snapshot derived from accepted engineering checkpoint `edb03191095bd6df9c4166fb6159ce8de0ca6ba3` ([docs/RELEASE_PROVENANCE.md](docs/RELEASE_PROVENANCE.md)). Built with Django (BSD-3-Clause), PostgreSQL (PostgreSQL License), Psycopg 3 (LGPL-3.0), HTTPX/AnyIO/httpcore/h11 (BSD-3-Clause/MIT), and the Kipps.AI platform APIs.

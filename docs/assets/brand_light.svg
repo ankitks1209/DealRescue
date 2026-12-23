@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="80" viewBox="0 0 420 80" fill="none" role="img" aria-label="DealRescue AI">
+  <rect x="28" y="14" width="52" height="52" rx="14" fill="#1D4ED8"/>
+  <path d="M44 29h11.2a9.3 9.3 0 0 1 0 18.6H44V29Z" stroke="#FFFFFF" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M57.6 47.2 64.5 53.3" stroke="#BFDBFE" stroke-width="3.8" stroke-linecap="round"/>
+  <text x="98" y="49" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.8" fill="#0F172A">DealRescue</text>
+  <rect x="304" y="23" width="44" height="28" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="326" y="42" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1D4ED8">AI</text>
+</svg>
