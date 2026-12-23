@@ -1,0 +1,9 @@
+{
+  "_note": "SYNTHETIC delivery policy. PIN codes, fee, cost and terms are invented. Delivery is a costed service line, not an SKU. The fee is tax-exclusive; the net amount and rate are chosen so the gross fee is exactly 25,000 paise under half-up rounding.",
+  "zones": [
+    {"pin_code": "999001", "enabled": true, "net_fee_paise": 22321, "tax_bps": 1200, "net_cost_paise": 15000,
+     "lead_time_terms": "SYNTHETIC: fixed retailer-backed local delivery within 2 business days", "retailer_backed": true, "revision": 1},
+    {"pin_code": "999002", "enabled": false, "net_fee_paise": 22321, "tax_bps": 1200, "net_cost_paise": 15000,
+     "lead_time_terms": "SYNTHETIC: destination not served", "retailer_backed": false, "revision": 1}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "_note": "SYNTHETIC DEMO DATA. Names, attributes, prices, costs and tax rates are invented for tests; they are not real products, specifications or statutory tax advice. Net prices are in integer paise, excluding tax.",
+  "policy": {"key": "default", "revision": 1, "min_gross_margin_bps": 800},
+  "products": [
+    {"sku": "CPU-A1", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-CPU-A1", "part_number": "SYN-PN-CPU-A1", "name": "SYNTHETIC CPU A1", "role": "cpu", "family": "A", "is_synthetic": true, "is_optional": false,
+     "attributes": {"socket": "SYN-SOCKET-1", "integrated_graphics": true, "cooler_included": true}, "net_unit_price_paise": 1694915, "tax_bps": 1800, "net_unit_cost_paise": 1491525, "on_hand": 5},
+    {"sku": "MB-A1", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-MB-A1", "part_number": "SYN-PN-MB-A1", "name": "SYNTHETIC MOTHERBOARD A1", "role": "motherboard", "family": "A", "is_synthetic": true, "is_optional": false,
+     "attributes": {"socket": "SYN-SOCKET-1", "memory_type": "SYN-MEM-1", "storage_interface": "SYN-STOR-1"}, "net_unit_price_paise": 847458, "tax_bps": 1800, "net_unit_cost_paise": 745763, "on_hand": 5},
+    {"sku": "CPU-B1", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-CPU-B1", "part_number": "SYN-PN-CPU-B1", "name": "SYNTHETIC CPU B1", "role": "cpu", "family": "B", "is_synthetic": true, "is_optional": false,
+     "attributes": {"socket": "SYN-SOCKET-2", "integrated_graphics": true, "cooler_included": true}, "net_unit_price_paise": 1483051, "tax_bps": 1800, "net_unit_cost_paise": 1305085, "on_hand": 5},
+    {"sku": "MB-B1", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-MB-B1", "part_number": "SYN-PN-MB-B1", "name": "SYNTHETIC MOTHERBOARD B1", "role": "motherboard", "family": "B", "is_synthetic": true, "is_optional": false,
+     "attributes": {"socket": "SYN-SOCKET-2", "memory_type": "SYN-MEM-1", "storage_interface": "SYN-STOR-1"}, "net_unit_price_paise": 932203, "tax_bps": 1800, "net_unit_cost_paise": 820338, "on_hand": 5},
+    {"sku": "RAM-16", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-RAM-16", "part_number": "SYN-PN-RAM-16", "name": "SYNTHETIC RAM KIT 16 GB", "role": "ram", "family": "", "is_synthetic": true, "is_optional": false,
+     "attributes": {"memory_type": "SYN-MEM-1", "capacity_gb": 16}, "net_unit_price_paise": 762712, "tax_bps": 1800, "net_unit_cost_paise": 671186, "on_hand": 5},
+    {"sku": "RAM-8", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-RAM-8", "part_number": "SYN-PN-RAM-8", "name": "SYNTHETIC RAM KIT 8 GB", "role": "ram", "family": "", "is_synthetic": true, "is_optional": false,
+     "attributes": {"memory_type": "SYN-MEM-1", "capacity_gb": 8}, "net_unit_price_paise": 381356, "tax_bps": 1800, "net_unit_cost_paise": 335593, "on_hand": 5},
+    {"sku": "SSD-1T", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-SSD-1T", "part_number": "SYN-PN-SSD-1T", "name": "SYNTHETIC SSD 1 TB", "role": "storage", "family": "", "is_synthetic": true, "is_optional": false,
+     "attributes": {"storage_interface": "SYN-STOR-1", "capacity_gb": 1000}, "net_unit_price_paise": 677966, "tax_bps": 1800, "net_unit_cost_paise": 596610, "on_hand": 5},
+    {"sku": "SSD-512", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-SSD-512", "part_number": "SYN-PN-SSD-512", "name": "SYNTHETIC SSD 512 GB", "role": "storage", "family": "", "is_synthetic": true, "is_optional": false,
+     "attributes": {"storage_interface": "SYN-STOR-1", "capacity_gb": 512}, "net_unit_price_paise": 466102, "tax_bps": 1800, "net_unit_cost_paise": 410169, "on_hand": 5},
+    {"sku": "PSU-1", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-PSU-1", "part_number": "SYN-PN-PSU-1", "name": "SYNTHETIC POWER SUPPLY", "role": "psu", "family": "", "is_synthetic": true, "is_optional": false,
+     "attributes": {"rated_watts": 650}, "net_unit_price_paise": 535714, "tax_bps": 1200, "net_unit_cost_paise": 471428, "on_hand": 5},
+    {"sku": "CASE-1", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-CASE-1", "part_number": "SYN-PN-CASE-1", "name": "SYNTHETIC CASE", "role": "case", "family": "", "is_synthetic": true, "is_optional": false,
+     "attributes": {"form_factor": "SYN-FORM-1"}, "net_unit_price_paise": 381356, "tax_bps": 1800, "net_unit_cost_paise": 335593, "on_hand": 5},
+    {"sku": "MON-1", "manufacturer": "SYNTHETIC", "hardware_model": "SYN-MON-1", "part_number": "SYN-PN-MON-1", "name": "SYNTHETIC MONITOR", "role": "monitor", "family": "", "is_synthetic": true, "is_optional": true,
+     "attributes": {"diagonal_inches": 24}, "net_unit_price_paise": 635593, "tax_bps": 1800, "net_unit_cost_paise": 559321, "on_hand": 3}
+  ]
+}

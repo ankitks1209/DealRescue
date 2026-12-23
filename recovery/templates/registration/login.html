@@ -1,0 +1,44 @@
+{% extends "recovery/base.html" %}
+{% block title %}DealRescue · Retailer Sign-In{% endblock %}
+{% block body %}
+<main id="main-content" class="login-shell" tabindex="-1">
+  <div class="login-card">
+    <div class="login-head">
+      <div class="login-head-top">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="7" fill="#1d4ed8"/>
+            <path d="M9.5 9.2h5.2a4.3 4.3 0 0 1 0 8.6H9.5V9.2Z" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M15.8 17.6 19 20.4" stroke="#bfdbfe" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span>DealRescue</span>
+        </div>
+        <span class="env-chip">Staff</span>
+      </div>
+      <h1>Retailer Operations Console</h1>
+      <p>WhatsApp quotation recovery, OEM compatibility &amp; reservation ledger</p>
+    </div>
+    <div class="login-body">
+      {% if form.errors %}
+      <div class="login-error" role="alert">Username or password not recognised. Check your retailer staff credentials or reset them via local Django Admin.</div>
+      {% endif %}
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="field">
+          <label class="field-label" for="id_username">Staff username</label>
+          <input class="input" id="id_username" name="username" value="{{ form.username.value|default:'' }}" autocomplete="username" autofocus required>
+        </div>
+        <div class="field">
+          <label class="field-label" for="id_password">Password</label>
+          <input class="input" id="id_password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-primary" type="submit">Sign in to Operations Console</button>
+      </form>
+    </div>
+    <div class="login-foot">
+      Authorised retailer staff only · Local PostgreSQL authority · Payment-pending orders only, no payments collected
+    </div>
+  </div>
+</main>
+{% endblock %}

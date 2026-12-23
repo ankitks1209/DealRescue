@@ -1,0 +1,225 @@
+{% extends "recovery/_shell.html" %}
+{% load recovery_extras %}
+{% block title %}DealRescue · Recovery Pipeline{% endblock %}
+
+{% block header_breadcrumb %}
+<a href="{% url 'recovery:dashboard' %}">Operations Overview</a>
+<svg class="icon-sm muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+<span class="breadcrumb-current">Recovery Pipeline</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Recovery Pipeline</h1>
+    <p class="page-sub">Searchable quotation recovery ledger with lifecycle stages, requirements summaries, and direct access to each deal workspace.</p>
+  </div>
+  <div class="head-actions">
+    <span class="pill info tnum">{{ filtered_count }} shown</span>
+    {% if due_value_paise %}<span class="pill tnum">Due value: {{ due_value_paise|inr }}</span>{% endif %}
+    {% if perms.recovery.add_deal %}
+    <a class="btn btn-sm" href="/admin/recovery/deal/add/">
+      <span>Issue Quotation</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Stage Filter Strip (Blocked explicitly separated from Closed / Ended) -->
+<div class="stage-strip" role="navigation" aria-label="Filter pipeline by lifecycle stage">
+  {% for st in stage_strip %}
+  <a class="stage-chip{% if stage_filter == st.key %} active{% endif %}"
+     data-stage="{{ st.key }}"
+     href="{% url 'recovery:pipeline' %}?stage={{ st.key }}&origin={{ origin_filter }}&sort={{ sort_key }}{% if q %}&q={{ q|urlencode }}{% endif %}">
+    <span>{{ st.label }}</span>
+    <span class="stage-chip-count">{{ st.count }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Server-Side Read-Only Search, Origin & Sort Toolbar -->
+<form class="filter-bar" method="get" action="{% url 'recovery:pipeline' %}" role="search" aria-label="Filter recovery pipeline">
+  <input type="hidden" name="stage" value="{{ stage_filter }}">
+  <div class="filter-group is-grow">
+    <label class="filter-label" for="pipe-search">Search deal or quotation reference</label>
+    <input class="filter-input" id="pipe-search" type="search" name="q" value="{{ q }}" placeholder="e.g. DEAL-LIVE-002 or Q-LIVE-002" autocomplete="off">
+  </div>
+  <div class="filter-group">
+    <label class="filter-label" for="pipe-origin">Record origin</label>
+    <select class="filter-select" id="pipe-origin" name="origin">
+      {% for key, label in origin_choices %}
+      <option value="{{ key }}"{% if origin_filter == key %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label class="filter-label" for="pipe-sort">Sort by</label>
+    <select class="filter-select" id="pipe-sort" name="sort">
+      {% for key, label in sort_choices %}
+      <option value="{{ key }}"{% if sort_key == key %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button class="btn btn-primary" type="submit">Apply</button>
+    {% if has_filters %}
+    <a class="btn" href="{% url 'recovery:pipeline' %}">Reset filters</a>
+    {% endif %}
+  </div>
+</form>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Quotations</h2>
+      <span class="panel-sub">Table-first commercial ledger; commercial states change only via verified customer, provider, or Admin actions.</span>
+    </div>
+    <span class="muted small tnum">{{ filtered_count }} of {{ total_db_deals }} total deals</span>
+  </div>
+
+  {% if rows %}
+  <!-- Desktop / Laptop Ledger Table -->
+  <div class="table-wrap desktop-table" tabindex="0" role="region" aria-label="Recovery pipeline ledger">
+    <table>
+      <thead>
+        <tr>
+          <th>Deal &amp; origin</th>
+          <th>Customer</th>
+          <th class="num">Original</th>
+          <th>Latest revised / savings</th>
+          <th>Requirements</th>
+          <th>Stage &amp; next action</th>
+          <th>Workspace</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr{% if r.deal.status == "escalated" %} class="row-escalated"{% endif %}>
+          <td>
+            <a class="mono" href="{% url 'recovery:deal_detail' r.deal.reference %}"><strong>{{ r.deal.reference }}</strong></a>
+            <br>
+            {% if r.deal.is_synthetic %}<span class="pill">Synthetic</span>
+            {% else %}<span class="pill ok">Non-synthetic</span>{% endif %}
+          </td>
+          <td>
+            <span class="mono nowrap">{{ r.deal.customer.masked_phone }}</span><br>
+            {% if r.deal.customer.opted_out_at %}<span class="status-dot is-warn">Opted out</span>
+            {% elif r.deal.customer.opted_in_at %}<span class="status-dot is-ok">Consented</span>
+            {% else %}<span class="status-dot">No consent</span>{% endif %}
+          </td>
+          <td class="num">
+            {% if r.quote %}
+              <strong class="tnum">{{ r.quote.total_payable_paise|inr }}</strong>
+              <br><span class="muted small mono">{{ r.quote.reference }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if r.latest_revised %}
+              <strong class="tnum">{{ r.latest_revised.total_payable_paise|inr }}</strong>
+              {% if r.latest_savings_paise is not None and r.latest_savings_paise > 0 %}
+                <span class="pill ok tnum">Saves {{ r.latest_savings_paise|inr }}</span>
+              {% endif %}
+              <br><span class="muted small"><span class="mono">{{ r.latest_revised.reference }}</span> · {{ r.latest_revised.get_status_display }}</span>
+            {% else %}
+              <span class="muted small">None issued</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.req_pills %}
+              <div class="pill-row">
+                {% for p in r.req_pills %}<span class="pill">{{ p }}</span>{% endfor %}
+              </div>
+              <span class="muted small">{% if r.latest_req.status == "confirmed" %}Confirmed{% else %}Proposed (awaiting CONFIRM){% endif %}</span>
+            {% else %}
+              <span class="muted small">No brief yet</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.stage == "due" %}
+              <span class="status-dot is-info">{{ r.stage_label }}</span>
+            {% elif r.stage == "confirmed" %}
+              <span class="status-dot is-ok">{{ r.stage_label }}</span>
+            {% elif r.stage == "escalated" %}
+              <span class="status-dot is-warn">{{ r.stage_label }}</span>
+            {% elif r.stage == "blocked" %}
+              <span class="status-dot is-sim">{{ r.stage_label }}</span>
+            {% else %}
+              <span class="status-dot">{{ r.stage_label }}</span>
+            {% endif %}
+            <br><span class="muted small">{{ r.next_action }}</span>
+            {% if r.due_at %}<br><span class="muted small tnum">Due {{ r.due_at|ist }} IST</span>{% endif %}
+          </td>
+          <td class="nowrap">
+            <a class="btn btn-sm" href="{% url 'recovery:deal_detail' r.deal.reference %}">
+              <span>Inspect</span>
+              <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Responsive Stacked Cards (<= 720px) -->
+  <div class="deal-cards-mobile" aria-label="Recovery pipeline deal cards">
+    {% for r in rows %}
+    <article class="deal-card{% if r.deal.status == 'escalated' %} is-escalated{% endif %}">
+      <div class="deal-card-row">
+        <div>
+          <a class="mono" href="{% url 'recovery:deal_detail' r.deal.reference %}"><strong>{{ r.deal.reference }}</strong></a>
+          {% if r.deal.is_synthetic %}<span class="pill">Synthetic</span>{% else %}<span class="pill ok">Non-synthetic</span>{% endif %}
+        </div>
+        <strong class="tnum">{% if r.quote %}{{ r.quote.total_payable_paise|inr }}{% else %}—{% endif %}</strong>
+      </div>
+      <div class="deal-card-row small muted">
+        <span class="mono">{{ r.deal.customer.masked_phone }}</span>
+        <span>{{ r.stage_label }}</span>
+      </div>
+      {% if r.latest_revised %}
+      <div class="deal-card-row small">
+        <span>Revised: <strong class="tnum">{{ r.latest_revised.total_payable_paise|inr }}</strong></span>
+        {% if r.latest_savings_paise is not None and r.latest_savings_paise > 0 %}
+        <span class="pill ok tnum">Saves {{ r.latest_savings_paise|inr }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+      <div class="small muted">{{ r.next_action }}</div>
+      <div>
+        <a class="btn btn-sm" href="{% url 'recovery:deal_detail' r.deal.reference %}">Inspect Deal Workspace</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% elif has_filters %}
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+    </div>
+    <div>
+      <p class="empty-state-title">No matching quotations</p>
+      <p class="empty-state-copy">No deals match your current search or filters. Search inspects deal and quotation references only (never raw phone numbers).</p>
+      <div class="mt-sm">
+        <a class="btn btn-sm" href="{% url 'recovery:pipeline' %}">Reset filters</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h5.5L13 6v7.5H4V2.5z"/><path d="M9.5 2.5V6H13"/></svg>
+    </div>
+    <div>
+      <p class="empty-state-title">No quotations in the pipeline yet</p>
+      <p class="empty-state-copy">Issued custom-PC quotations will appear here automatically once recorded in PostgreSQL.</p>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<footer class="disclaimer-bar">
+  <strong>Rendered <span class="tnum">{{ now|ist }}</span> IST directly from PostgreSQL (read-only view).</strong>
+  Origin labels distinguish Synthetic test records from Non-synthetic records; non-synthetic demonstration data is not a live customer transaction unless supported by verified provider evidence.
+</footer>
+{% endblock %}

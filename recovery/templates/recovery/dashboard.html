@@ -1,0 +1,601 @@
+{% extends "recovery/_shell.html" %}
+{% load recovery_extras %}
+{% block title %}DealRescue · Operations Overview{% endblock %}
+
+{% block sidebar_sections %}
+<div>
+  <div class="nav-group-label">On This Page</div>
+  <ul class="nav-list nav-list-sub" data-nav-indicator data-scrollspy>
+    <li class="nav-indicator" aria-hidden="true"></li>
+    <li>
+      <a class="nav-item" href="#stalled-quotations">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h5.5L13 6v7.5H4V2.5z"/><path d="M9.5 2.5V6H13"/></svg>
+          <span>Stalled Quotations</span>
+        </span>
+        {% if stalled_total %}<span class="nav-count">{{ stalled_total }}</span>{% endif %}
+      </a>
+    </li>
+    <li>
+      <a class="nav-item" href="#pipeline">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+          <span>Priority Deals</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="nav-item" href="#cases">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.2v3.2M8 10.8h.01"/></svg>
+          <span>Retailer Priorities</span>
+        </span>
+        {% if metrics.open_cases %}<span class="nav-count is-alert">{{ metrics.open_cases }}</span>{% endif %}
+      </a>
+    </li>
+    <li>
+      <a class="nav-item" href="#offers">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h5.5L13 6v7.5H4V2.5z"/><path d="M9.5 2.5V6H13"/></svg>
+          <span>Offers &amp; Orders</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="nav-item" href="#activity">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+          <span>Recent Activity</span>
+        </span>
+      </a>
+    </li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block header_breadcrumb %}
+<span class="breadcrumb-current">Operations Overview</span>
+<span class="muted small hide-xs tnum">· Idle {{ idle_seconds|duration }} · Scan {{ scan_seconds }} s</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Quotation Recovery Overview</h1>
+    <p class="page-sub">Authoritative PostgreSQL summary of stalled quotation value, active WhatsApp recoveries, human priorities, and active payment-pending orders.</p>
+  </div>
+  <div class="head-actions">
+    {% if perms.recovery.add_deal %}
+    <a class="btn" href="/admin/recovery/deal/add/">
+      <span>Issue Quotation</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+    </a>
+    {% endif %}
+    <a class="btn btn-primary" href="{% url 'recovery:pipeline' %}">
+      <span>Open Recovery Pipeline</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+    </a>
+    {% if perms.recovery.change_recoverycontrol %}
+    <a class="btn" href="/admin/recovery/recoverycontrol/">
+      <span>Automation Control</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+    </a>
+    {% endif %}
+    {% if perms.recovery.operate_qualification %}
+    <a class="btn" href="/admin/recovery/qualificationrun/">
+      <span>Qualification Runs</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Band 1: Commercial KPI Strip (4 primary cards) -->
+<div class="metrics metrics-4">
+  <a class="metric" href="{% url 'recovery:pipeline' %}?stage=due">
+    <div class="metric-inner">
+      <div class="metric-head">
+        <span class="metric-label">Eligible stalled quotations</span>
+        {% if metrics.due %}<span class="metric-dot is-info" aria-hidden="true"></span>{% endif %}
+      </div>
+      <b class="kpi-val{% if metrics.due %} is-info{% endif %}" data-metric="due">{{ metrics.due }}</b>
+      <span class="metric-foot tnum">{{ metrics.due_value_paise|inr }} due after {{ idle_seconds|duration }} idle</span>
+    </div>
+  </a>
+  <a class="metric" href="{% url 'recovery:pipeline' %}?stage=active">
+    <div class="metric-inner">
+      <div class="metric-head">
+        <span class="metric-label">Active recoveries</span>
+      </div>
+      <b class="kpi-val" data-metric="active">{{ metrics.active }}</b>
+      <span class="metric-foot">Concurrent cap: 20 deals</span>
+    </div>
+  </a>
+  <a class="metric" href="{% url 'recovery:inbox' %}?tab=open">
+    <div class="metric-inner">
+      <div class="metric-head">
+        <span class="metric-label">Open Action Inbox</span>
+        {% if metrics.open_cases %}<span class="metric-dot is-warn" aria-hidden="true"></span>{% endif %}
+      </div>
+      <b class="kpi-val{% if metrics.open_cases %} is-warn{% endif %}" data-metric="open_cases">{{ metrics.open_cases }}</b>
+      <span class="metric-foot">Awaiting human retailer action</span>
+    </div>
+  </a>
+  <a class="metric" href="#orders">
+    <div class="metric-inner">
+      <div class="metric-head">
+        <span class="metric-label">Payment-pending orders</span>
+        {% if metrics.order_count %}<span class="metric-dot is-ok" aria-hidden="true"></span>{% endif %}
+      </div>
+      <b class="kpi-val" data-metric="pending_orders">{{ metrics.order_count }}</b>
+      <span class="metric-foot tnum">{{ metrics.order_payable_paise|inr }} · not revenue</span>
+    </div>
+  </a>
+</div>
+
+<div class="overview-quiet-bar">
+  <div class="overview-quiet-items">
+    <span>Opted out account-wide: <strong class="tnum ink" data-metric="opted_out">{{ metrics.opted_out }}</strong></span>
+    <span>·</span>
+    <a href="{% url 'recovery:catalogue' %}">Verified configs: <strong class="tnum">{{ metrics.verified_oem_configs }}</strong> OEM · <strong class="tnum">{{ metrics.verified_synth_configs }}</strong> synthetic</a>
+    {% if metrics.released_order_count %}
+    <span>·</span>
+    <span>Released holds excluded from pending total: <strong class="tnum">{{ metrics.released_order_count }}</strong></span>
+    {% endif %}
+  </div>
+  <span class="tnum">Total tracked deals: <strong class="ink">{{ metrics.total_deals }}</strong></span>
+</div>
+
+<!-- Band 2: Compact Pipeline Stage Strip & Priority Deals -->
+<div class="stage-strip" aria-label="Pipeline stage summary">
+  {% for st in stage_strip %}
+  <a class="stage-chip" data-stage="{{ st.key }}" href="{% url 'recovery:pipeline' %}?stage={{ st.key }}">
+    <span>{{ st.label }}</span>
+    <span class="stage-chip-count">{{ st.count }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Compact Stalled Quotations (Abandoned Custom-PC Carts) -->
+<section class="panel" id="stalled-quotations">
+  <div class="panel-head">
+    <div>
+      <h2>Stalled quotations</h2>
+      <span class="panel-sub">Issued custom-PC quotations awaiting customer confirmation (not yet orders; 0 stock reserved).</span>
+    </div>
+    <div class="head-actions">
+      {% if perms.recovery.add_deal %}
+      <a class="btn btn-sm" href="/admin/recovery/deal/add/">
+        <span>Issue Quotation</span>
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+      </a>
+      {% endif %}
+      <a class="btn btn-sm" href="{% url 'recovery:pipeline' %}?stage=due">
+        <span>View Due Queue</span>
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+      </a>
+    </div>
+  </div>
+  {% if stalled_rows %}
+  <div class="stalled-grid">
+    {% for r in stalled_rows %}
+    <article class="stalled-card{% if r.eligible %} is-due{% endif %}" data-stalled-deal="{{ r.deal.reference }}">
+      <div class="stalled-card-head">
+        <div>
+          <div class="pill-row">
+            <a class="mono" href="{% url 'recovery:deal_detail' r.deal.reference %}"><strong>{{ r.quote.reference }}</strong></a>
+            {% if r.eligible %}<span class="pill info">Due now</span>
+            {% elif r.stage == "waiting" %}<span class="pill">Waiting idle</span>
+            {% else %}<span class="pill sim">{{ r.label }}</span>{% endif %}
+            {% if r.deal.is_synthetic %}<span class="pill">Synthetic</span>{% else %}<span class="pill ok">Non-synthetic</span>{% endif %}
+          </div>
+          <div class="small muted mt-xs">
+            Deal <span class="mono">{{ r.deal.reference }}</span> · Customer <span class="mono">{{ r.deal.customer.masked_phone }}</span>
+          </div>
+        </div>
+        <div class="num">
+          <strong class="tnum">{{ r.quote.total_payable_paise|inr }}</strong>
+          <div class="small muted">Not an order · 0 stock reserved</div>
+        </div>
+      </div>
+
+      <div class="stalled-card-body">
+        <div class="small">
+          <strong>Eligibility:</strong> {{ r.eligibility_explanation }}
+          {% if r.due_at %} <span class="muted tnum">(due {{ r.due_at|ist }} IST)</span>{% endif %}
+        </div>
+        <div class="small muted tnum">
+          Issued {{ r.quote.issued_at|ist }} IST · Valid until {{ r.quote.expires_at|ist }} IST
+          {% if not r.quote_valid_now %}<span class="pill warn">Expired</span>{% endif %}
+        </div>
+        {% if r.original_lines %}
+        <details class="evidence-box">
+          <summary>
+            <span class="evidence-summary-left small">
+              <svg class="evidence-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+              <span>Itemized build ({{ r.original_lines|length }} component{{ r.original_lines|length|pluralize }})</span>
+            </span>
+          </summary>
+          <div class="evidence-body">
+            <ul class="stalled-items-list">
+              {% for line in r.original_lines %}
+              <li>
+                <span><strong class="mono">{{ line.sku_snapshot }}</strong> · {{ line.name_snapshot }}{% if line.quantity > 1 %} ×{{ line.quantity }}{% endif %}</span>
+                <span class="tnum nowrap">{{ line.line_payable_paise|inr }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </details>
+        {% endif %}
+      </div>
+
+      <div class="stalled-card-foot">
+        <span class="small muted">Order: None · Reservation: None</span>
+        <div class="head-actions">
+          {% if perms.recovery.change_deal %}
+          <a class="btn btn-sm" href="/admin/recovery/deal/{{ r.deal.pk }}/change/">Admin</a>
+          {% endif %}
+          <a class="btn btn-sm btn-primary" href="{% url 'recovery:deal_detail' r.deal.reference %}">
+            <span>Open Recovery Workspace</span>
+            <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+          </a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>
+    </div>
+    <div>
+      <p class="empty-state-title">No stalled quotations right now</p>
+      <p class="empty-state-copy">Issued custom-PC quotations that have not yet been confirmed or escalated will appear here.</p>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel" id="pipeline">
+  <div class="panel-head">
+    <div>
+      <h2>Priority &amp; recent quotations</h2>
+      <span class="panel-sub">Top actionable deals prioritized by escalation, due-now eligibility, and active recovery.</span>
+    </div>
+    <a class="btn btn-sm" href="{% url 'recovery:pipeline' %}">
+      <span>View all in Pipeline</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+    </a>
+  </div>
+  {% if rows %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Priority and recent quotations">
+    <table>
+      <thead>
+        <tr>
+          <th>Deal</th>
+          <th>Customer</th>
+          <th class="num">Original</th>
+          <th>Revised / savings</th>
+          <th>Status &amp; next step</th>
+          <th>Outreach</th>
+          <th>Workspace</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr{% if r.deal.status == "escalated" %} class="row-escalated"{% endif %}>
+          <td>
+            <a class="mono" href="{% url 'recovery:deal_detail' r.deal.reference %}"><strong>{{ r.deal.reference }}</strong></a>
+            {% if r.deal.is_synthetic %}<br><span class="pill">synthetic</span>{% endif %}
+          </td>
+          <td class="mono nowrap">{{ r.deal.customer.masked_phone }}</td>
+          <td class="num">
+            {% if r.quote %}
+              <strong class="tnum">{{ r.quote.total_payable_paise|inr }}</strong>
+              <br><span class="muted small mono">{{ r.quote.reference }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if r.latest_revised %}
+              <strong class="tnum">{{ r.latest_revised.total_payable_paise|inr }}</strong>
+              {% if r.latest_savings_paise is not None and r.latest_savings_paise > 0 %}
+                <span class="pill ok tnum">Saves {{ r.latest_savings_paise|inr }}</span>
+              {% endif %}
+              <br><span class="muted small"><span class="mono">{{ r.latest_revised.reference }}</span> · {{ r.latest_revised.get_status_display }}</span>
+            {% else %}
+              <span class="muted small">None issued</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.eligible %}
+              <span class="status-dot is-info">{{ r.label }}</span>
+            {% elif r.deal.status == "confirmed" %}
+              <span class="status-dot is-ok">{{ r.label }}</span>
+            {% elif r.deal.status == "escalated" or r.deal.status == "opted_out" %}
+              <span class="status-dot is-warn">{{ r.label }}</span>
+            {% elif r.stage == "blocked" %}
+              <span class="status-dot is-sim">{{ r.label }}</span>
+            {% elif r.due_at %}
+              <span class="status-dot">{{ r.label }}</span> <span class="muted small tnum">{{ r.due_at|ist }}</span>
+            {% else %}
+              <span class="status-dot">{{ r.label }}</span>
+            {% endif %}
+            <br><span class="muted small">{{ r.next_action }}</span>
+          </td>
+          <td class="small">
+            {% if r.attempt %}
+              {{ r.attempt.get_state_display }}
+              {% if r.attempt.is_simulated %}<br><span class="pill sim">SIMULATED</span>{% endif %}
+            {% else %}
+              <span class="muted">None</span>
+            {% endif %}
+          </td>
+          <td class="nowrap">
+            <a class="btn btn-sm" href="{% url 'recovery:deal_detail' r.deal.reference %}">
+              <span>Inspect</span>
+              <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h5.5L13 6v7.5H4V2.5z"/><path d="M9.5 2.5V6H13"/></svg>
+    </div>
+    <div>
+      <p class="empty-state-title">No quotations recorded yet</p>
+      <p class="empty-state-copy">Issued custom-PC quotations will appear here with their idle countdown and WhatsApp recovery status.</p>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Band 3: Retailer Action Inbox Preview + Compact Revised Offers & Active Orders -->
+<section class="panel" id="cases">
+  <div class="panel-head">
+    <div>
+      <h2>Open retailer priorities</h2>
+      <span class="panel-sub">Active human interventions where automated recovery is paused.</span>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-sm" href="{% url 'recovery:inbox' %}?tab=open">
+        <span>Open Action Inbox</span>
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+      </a>
+      {% if perms.recovery.change_escalationcase %}
+      <a class="btn btn-sm" href="/admin/recovery/escalationcase/">
+        <span>Resolve in Admin</span>
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% if open_cases %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Open retailer priorities">
+    <table>
+      <thead>
+        <tr>
+          <th>Case &amp; Deal</th>
+          <th>Reason &amp; Summary</th>
+          <th>Native handoff</th>
+          <th>Opened (IST)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in open_cases %}
+        <tr class="row-escalated">
+          <td>
+            <strong class="mono">{{ c.reference }}</strong><br>
+            <a class="mono small" href="{% url 'recovery:deal_detail' c.deal.reference %}">{{ c.deal.reference }}</a>
+            <span class="muted small mono">· {{ c.customer.masked_phone }}</span>
+          </td>
+          <td>
+            <strong>{{ c.get_reason_display }}</strong>
+            {% if c.summary %}<br><span class="muted small">{{ c.summary }}</span>{% endif %}
+            {% if c.constraints %}<br><span class="muted small">{{ c.constraints|constraints }}</span>{% endif %}
+          </td>
+          <td class="small">
+            {{ c.get_handoff_status_display }}
+            {% if c.handoff_simulated %}<br><span class="pill sim">SIMULATED</span>{% endif %}
+          </td>
+          <td class="tnum small nowrap">{{ c.created_at|ist }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>
+    </div>
+    <div>
+      <p class="empty-state-title">No open customer interventions</p>
+      <p class="empty-state-copy">Resolved cases and administrative fixture records are separated in the <a href="{% url 'recovery:inbox' %}?tab=resolved">Action Inbox</a>.</p>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<div class="grid-2" id="offers">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Recent revised offers</h2>
+        <span class="panel-sub">Latest immutable quotations bound to confirmed requirements.</span>
+      </div>
+    </div>
+    {% if offer_rows %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Recent revised offers">
+      <table>
+        <thead>
+          <tr>
+            <th>Offer / Deal</th>
+            <th class="num">Payable</th>
+            <th>Optimization</th>
+            <th>Presentation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in offer_rows %}
+          {% with q=r.quote %}
+          <tr data-offer="{{ q.reference }}">
+            <td>
+              <strong class="mono">{{ q.reference }}</strong><br>
+              <a class="mono small" href="{% url 'recovery:deal_detail' q.deal.reference %}">{{ q.deal.reference }}</a>
+              <span class="pill {% if q.status == 'accepted' %}ok{% elif q.status == 'presented' %}info{% endif %}">{{ q.get_status_display }}</span>
+            </td>
+            <td class="num">
+              <strong>{{ q.total_payable_paise|inr }}</strong>
+              {% if r.savings_paise is not None and r.savings_paise > 0 %}
+                <br><span class="pill ok tnum">Saves {{ r.savings_paise|inr }}</span>
+              {% endif %}
+            </td>
+            <td class="small">
+              {% if r.config_label %}<strong>{{ r.config_label }}</strong>{% endif %}
+              {% if r.removed_items %}<br><span class="muted">Removed: <span class="mono">{{ r.removed_items }}</span></span>{% endif %}
+            </td>
+            <td class="small">
+              {% if q.presented_at %}
+                <span class="tnum">{{ q.presented_at|ist }}</span><br>
+                {% if r.is_live_presented %}<span class="pill live">LIVE</span>{% elif r.is_sim_presented %}<span class="pill sim">SIMULATED</span>{% endif %}
+              {% else %}<span class="muted">Not presented</span>{% endif %}
+            </td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M8 3v10"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">No revised offers yet</p>
+        <p class="empty-state-copy">Revised quotations appear once a customer confirms a requirement brief.</p>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="panel" id="orders">
+    <div class="panel-head">
+      <div>
+        <h2>Orders &amp; stock holds</h2>
+        <span class="panel-sub">Active payment-pending holds (not revenue) and recent releases.</span>
+      </div>
+      {% if perms.recovery.change_order %}
+      <a class="btn btn-sm" href="/admin/recovery/order/">
+        <span>Manage Orders</span>
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+      </a>
+      {% endif %}
+    </div>
+    {% if order_rows %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Orders and stock holds">
+      <table>
+        <thead>
+          <tr>
+            <th>Order / Offer</th>
+            <th class="num">Payable</th>
+            <th>Status</th>
+            <th>Held stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in order_rows %}
+          <tr data-order="{{ r.order.reference }}">
+            <td>
+              <strong class="mono">{{ r.order.reference }}</strong>
+              {% if r.order.is_simulated %}<span class="pill sim">SIMULATED</span>{% else %}<span class="pill live">LIVE</span>{% endif %}
+              <br><a class="mono small" href="{% url 'recovery:deal_detail' r.order.deal.reference %}">{{ r.order.deal.reference }}</a>
+              <span class="muted small mono">· {{ r.order.quote.reference }}</span>
+            </td>
+            <td class="num"><strong>{{ r.order.total_payable_paise|inr }}</strong></td>
+            <td class="small">
+              {% if r.order.status == "confirmed" %}
+                <span class="pill sim">Payment pending</span><br><span class="muted">not revenue</span>
+                {% if r.overdue %}<br><span class="pill warn">review overdue</span>{% endif %}
+              {% else %}
+                <span class="pill">Released</span><br><span class="muted">{{ r.order.release_reason }}</span>
+              {% endif %}
+            </td>
+            <td class="mono small">{{ r.holds }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5L8 2l5.5 3v6L8 14l-5.5-3V5z"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">No confirmed orders yet</p>
+        <p class="empty-state-copy">Inventory is reserved atomically only after verified customer acceptance.</p>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<!-- Band 4: Recent Meaningful Activity -->
+<section class="panel" id="activity">
+  <div class="panel-head">
+    <div>
+      <h2>Recent activity</h2>
+      <span class="panel-sub">Latest 10 persisted audit events across recovery, quotations, orders, and escalations.</span>
+    </div>
+  </div>
+  {% if events %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Recent audit activity">
+    <table>
+      <thead>
+        <tr><th>Time (IST)</th><th>Event</th><th>Deal</th><th>Source</th></tr>
+      </thead>
+      <tbody>
+        {% for e in events %}
+        <tr>
+          <td class="tnum small nowrap">{{ e.created_at|ist }}</td>
+          <td>
+            <span class="mono">{{ e.kind }}</span>
+            {% if e.is_simulated %} <span class="pill sim">SIMULATED</span>{% endif %}
+          </td>
+          <td class="mono">
+            {% if e.deal %}<a href="{% url 'recovery:deal_detail' e.deal.reference %}">{{ e.deal.reference }}</a>{% else %}—{% endif %}
+          </td>
+          <td class="muted small">{{ e.source }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+    </div>
+    <div>
+      <p class="empty-state-title">No audit events recorded yet</p>
+      <p class="empty-state-copy">Persisted recovery, quotation, reservation, and escalation events appear chronologically here.</p>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<footer class="disclaimer-bar">
+  <strong>Rendered <span class="tnum">{{ now|ist }}</span> IST directly from PostgreSQL.</strong>
+  Active payment-pending orders are not revenue; released reservations are excluded from pending totals.
+  OEM hardware specifications, part numbers, compatibility coverage, and observed retail prices are sourced from manufacturer/public listings;
+  retailer wholesale assumptions, margin floor, stock counts, and local delivery fee are demonstration-only retailer settings.
+</footer>
+{% endblock %}

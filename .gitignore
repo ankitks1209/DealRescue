@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets and local configuration (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.local/
+
+# Local PostgreSQL storage, logs and socket files (project-specific cluster)
+.pgdata/
+.pgrun/
+*.pid
+*.log
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+
+# Local design tooling (third-party downloaded skills/scripts; never commit binaries/caches)
+.agent/skills/impeccable/
+.impeccable/config.local.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

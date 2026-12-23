@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}DealRescue{% endblock %}</title>
+<style>{% include "recovery/_styles.html" %}</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+{% block body %}{% endblock %}
+<script>
+(function () {
+  var mqReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  var mqDrawer = window.matchMedia && window.matchMedia("(max-width: 1023px)");
+  var sidebar = document.getElementById("app-sidebar");
+  var mainCol = document.getElementById("app-main-col");
+  var toggle = document.querySelector("[data-drawer-toggle]");
+  var closeBtn = document.querySelector("[data-drawer-close]");
+  var scrim = document.getElementById("sidebar-scrim");
+
+  function syncInert(open) {
+    if (!sidebar) return;
+    var isMobile = mqDrawer ? mqDrawer.matches : window.innerWidth < 1024;
+    if (isMobile) {
+      sidebar.inert = !open;
+      if (mainCol) mainCol.inert = !!open;
+    } else {
+      sidebar.inert = false;
+      if (mainCol) mainCol.inert = false;
+    }
+  }
+
+  function setDrawer(open) {
+    if (!sidebar || !toggle) return;
+    sidebar.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (scrim) scrim.classList.toggle("is-open", open);
+    syncInert(open);
+    if (open && closeBtn) {
+      requestAnimationFrame(function () { closeBtn.focus(); });
+    }
+    if (!open && document.activeElement && sidebar.contains(document.activeElement)) toggle.focus();
+  }
+
+  syncInert(false);
+  if (mqDrawer && mqDrawer.addEventListener) {
+    mqDrawer.addEventListener("change", function () {
+      if (!mqDrawer.matches && sidebar && sidebar.classList.contains("is-open")) setDrawer(false);
+      else syncInert(sidebar && sidebar.classList.contains("is-open"));
+    });
+  }
+  if (toggle) toggle.addEventListener("click", function () { setDrawer(!sidebar.classList.contains("is-open")); });
+  if (closeBtn) closeBtn.addEventListener("click", function () { setDrawer(false); });
+  if (scrim) scrim.addEventListener("click", function () { setDrawer(false); });
+  if (sidebar) {
+    sidebar.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("a") && (mqDrawer ? mqDrawer.matches : window.innerWidth < 1024)) {
+        setDrawer(false);
+      }
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && sidebar && sidebar.classList.contains("is-open")) setDrawer(false);
+  });
+
+  /* Zero-layout-read sticky header scroll elevation via IntersectionObserver */
+  var header = document.getElementById("utility-header");
+  var sentinel = document.getElementById("scroll-sentinel");
+  if (header && sentinel && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      if (entries[0]) header.classList.toggle("is-scrolled", !entries[0].isIntersecting);
+    }, { threshold: 0 }).observe(sentinel);
+  }
+
+  /* Sliding active indicator for navigation lists + On This Page scroll-spy */
+  function positionIndicator(list) {
+    var ind = list.querySelector(".nav-indicator");
+    var active = list.querySelector(".nav-item.active");
+    if (!ind) return;
+    if (!active) {
+      ind.classList.remove("is-visible");
+      return;
+    }
+    list.classList.add("has-indicator");
+    ind.style.height = active.offsetHeight + "px";
+    ind.style.transform = "translate3d(0," + active.offsetTop + "px,0)";
+    ind.classList.add("is-visible");
+  }
+  var navLists = document.querySelectorAll("[data-nav-indicator]");
+  navLists.forEach(positionIndicator);
+  window.addEventListener("resize", function () { navLists.forEach(positionIndicator); }, { passive: true });
+
+  var spyList = document.querySelector("[data-scrollspy]");
+  if (spyList && "IntersectionObserver" in window) {
+    var spyLinks = Array.prototype.slice.call(spyList.querySelectorAll('a.nav-item[href^="#"]'));
+    var spyMap = new Map();
+    spyLinks.forEach(function (a) {
+      var target = document.getElementById(a.getAttribute("href").slice(1));
+      if (target) spyMap.set(target, a);
+    });
+    if (spyMap.size) {
+      var setActiveSpy = function (link) {
+        spyLinks.forEach(function (a) {
+          var isCur = a === link;
+          a.classList.toggle("active", isCur);
+          if (isCur) a.setAttribute("aria-current", "location");
+          else a.removeAttribute("aria-current");
+        });
+        positionIndicator(spyList);
+      };
+      setActiveSpy(spyLinks[0]);
+      spyLinks.forEach(function (a) { a.addEventListener("click", function () { setActiveSpy(a); }); });
+      var spyObserver = new IntersectionObserver(function (entries) {
+        var visible = entries.filter(function (e) { return e.isIntersecting; });
+        if (visible.length) {
+          visible.sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+          var match = spyMap.get(visible[0].target);
+          if (match) setActiveSpy(match);
+        }
+      }, { rootMargin: "-15% 0px -65% 0px", threshold: 0 });
+      spyMap.forEach(function (_link, el) { spyObserver.observe(el); });
+    }
+  }
+
+  /* Graceful disclosure reveal on <details> (zero JS & reduced-motion stay instant) */
+  document.querySelectorAll("details.evidence-box").forEach(function (box) {
+    box.addEventListener("toggle", function () {
+      if (!box.open || (mqReduced && mqReduced.matches)) return;
+      var body = box.querySelector(".evidence-body");
+      if (body && typeof body.animate === "function") {
+        body.animate(
+          [{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "translateY(0)" }],
+          { duration: 200, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+        );
+      }
+    });
+  });
+
+  /* Native top-layer confirmation dialog foundation (used by Stage 8B.4 actions) */
+  var dlg = document.getElementById("dr-confirm-dialog");
+  if (dlg && typeof dlg.showModal === "function") {
+    var titleEl = document.getElementById("dr-confirm-title");
+    var bodyEl = document.getElementById("dr-confirm-body");
+    var okBtn = document.getElementById("dr-confirm-accept");
+    var cancelBtn = document.getElementById("dr-confirm-cancel");
+    var pendingForm = null;
+    window.DealRescueDialog = {
+      open: function (opts) {
+        if (titleEl) titleEl.textContent = (opts && opts.title) || "Confirm action";
+        if (bodyEl) bodyEl.textContent = (opts && opts.body) || "";
+        if (okBtn) {
+          okBtn.textContent = (opts && opts.confirmLabel) || "Confirm";
+          okBtn.classList.toggle("btn-danger", !!(opts && opts.danger));
+          okBtn.classList.toggle("btn-primary", !(opts && opts.danger));
+        }
+        pendingForm = (opts && opts.form) || null;
+        dlg.showModal();
+      }
+    };
+    if (cancelBtn) cancelBtn.addEventListener("click", function () { pendingForm = null; dlg.close(); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) { pendingForm = null; dlg.close(); } });
+    if (okBtn) okBtn.addEventListener("click", function () {
+      var f = pendingForm;
+      pendingForm = null;
+      dlg.close();
+      if (f) f.submit();
+    });
+  }
+})();
+</script>
+</body>
+</html>

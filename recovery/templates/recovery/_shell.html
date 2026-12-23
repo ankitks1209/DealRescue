@@ -1,0 +1,242 @@
+{% extends "recovery/base.html" %}
+{% load recovery_extras %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar" id="app-sidebar" aria-label="Workspace navigation">
+    <div class="sidebar-head">
+      <a class="brand" href="{% url 'recovery:dashboard' %}">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="24" height="24" rx="7" fill="#1d4ed8"/>
+          <path d="M9.5 9.2h5.2a4.3 4.3 0 0 1 0 8.6H9.5V9.2Z" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M15.8 17.6 19 20.4" stroke="#bfdbfe" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span>DealRescue</span>
+      </a>
+      <button type="button" class="icon-btn sidebar-close" data-drawer-close aria-label="Close navigation">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Primary">
+      <div>
+        <div class="nav-group-label">Workspace</div>
+        <ul class="nav-list" data-nav-indicator>
+          <li class="nav-indicator" aria-hidden="true"></li>
+          <li>
+            <a class="nav-item{% if active_nav == 'dashboard' %} active{% endif %}" href="{% url 'recovery:dashboard' %}"{% if active_nav == 'dashboard' %} aria-current="page"{% endif %}>
+              <span class="nav-item-main">
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="5" height="5" rx="1.2"/>
+                  <rect x="9" y="2" width="5" height="5" rx="1.2"/>
+                  <rect x="2" y="9" width="5" height="5" rx="1.2"/>
+                  <rect x="9" y="9" width="5" height="5" rx="1.2"/>
+                </svg>
+                <span>Overview</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-item{% if active_nav == 'pipeline' %} active{% endif %}" href="{% url 'recovery:pipeline' %}"{% if active_nav == 'pipeline' %} aria-current="page"{% endif %}>
+              <span class="nav-item-main">
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 4h11M2.5 8h11M2.5 12h7"/>
+                </svg>
+                <span>Recovery Pipeline</span>
+              </span>
+              {% if sidebar_counts.active_recoveries %}<span class="nav-count">{{ sidebar_counts.active_recoveries }}</span>{% endif %}
+            </a>
+          </li>
+          <li>
+            <a class="nav-item{% if active_nav == 'inbox' %} active{% endif %}" href="{% url 'recovery:inbox' %}"{% if active_nav == 'inbox' %} aria-current="page"{% endif %}>
+              <span class="nav-item-main">
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="5.5"/>
+                  <path d="M8 5.2v3.2M8 10.8h.01"/>
+                </svg>
+                <span>Action Inbox</span>
+              </span>
+              {% if sidebar_counts.open_cases %}<span class="nav-count is-alert">{{ sidebar_counts.open_cases }}</span>{% endif %}
+            </a>
+          </li>
+          <li>
+            <a class="nav-item{% if active_nav == 'catalogue' %} active{% endif %}" href="{% url 'recovery:catalogue' %}"{% if active_nav == 'catalogue' %} aria-current="page"{% endif %}>
+              <span class="nav-item-main">
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4.5" y="4.5" width="7" height="7" rx="1.2"/>
+                  <path d="M6.5 2v2.5M9.5 2v2.5M6.5 11.5V14M9.5 11.5V14M2 6.5h2.5M2 9.5h2.5M11.5 6.5H14M11.5 9.5H14"/>
+                </svg>
+                <span>Catalogue &amp; OEM</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      {% block sidebar_sections %}{% endblock %}
+
+      <div>
+        <div class="nav-group-label">Administration</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-item" href="/admin/">
+              <span class="nav-item-main">
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 2l5 2v4c0 3.2-2.1 5.2-5 6-2.9-.8-5-2.8-5-6V4l5-2z"/>
+                </svg>
+                <span>Django Admin</span>
+              </span>
+              <svg class="icon-sm nav-ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 4h6v6M12 4L5.5 10.5"/>
+              </svg>
+            </a>
+          </li>
+          {% if perms.recovery.change_recoverycontrol %}
+          <li>
+            <a class="nav-item" href="/admin/recovery/recoverycontrol/">
+              <span class="nav-item-main">
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 5h11M2.5 11h11"/>
+                  <circle cx="6" cy="5" r="1.5" fill="var(--surface)"/>
+                  <circle cx="10.5" cy="11" r="1.5" fill="var(--surface)"/>
+                </svg>
+                <span>Automation Control</span>
+              </span>
+              <svg class="icon-sm nav-ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 4h6v6M12 4L5.5 10.5"/>
+              </svg>
+            </a>
+          </li>
+          {% endif %}
+          {% if perms.recovery.operate_qualification %}
+          <li>
+            <a class="nav-item" href="/admin/recovery/qualificationrun/">
+              <span class="nav-item-main">
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 8.5l3 3 7-7"/>
+                </svg>
+                <span>Qualification Runs</span>
+              </span>
+              <svg class="icon-sm nav-ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 4h6v6M12 4L5.5 10.5"/>
+              </svg>
+            </a>
+          </li>
+          {% endif %}
+          {% if perms.recovery.change_inventory %}
+          <li>
+            <a class="nav-item" href="/admin/recovery/inventory/">
+              <span class="nav-item-main">
+                <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 5L8 2l5.5 3v6L8 14l-5.5-3V5z"/>
+                  <path d="M8 8v6M2.5 5L8 8l5.5-3"/>
+                </svg>
+                <span>Inventory (Admin)</span>
+              </span>
+              <svg class="icon-sm nav-ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 4h6v6M12 4L5.5 10.5"/>
+              </svg>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-foot-row">
+        <span>Operator</span>
+        <span class="mono ink">{{ request.user.username }}</span>
+      </div>
+      <div class="sidebar-foot-row">
+        <span>Environment</span>
+        <span class="mono">{{ env }}</span>
+      </div>
+      <form class="sidebar-logout-mobile" method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="btn" type="submit">Log out</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" aria-hidden="true"></div>
+
+  <div class="app-main-col" id="app-main-col">
+    <div class="scroll-sentinel" id="scroll-sentinel" aria-hidden="true"></div>
+    <div class="header-sticky-wrap">
+      <header class="utility-header" id="utility-header">
+        <div class="header-left">
+          <button type="button" class="icon-btn drawer-toggle" data-drawer-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Open navigation">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
+            </svg>
+          </button>
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            {% block header_breadcrumb %}<span class="breadcrumb-current">Operations Overview</span>{% endblock %}
+          </nav>
+        </div>
+        <div class="header-right">
+          <span class="status-dot {% if automation_enabled %}is-ok{% else %}is-warn{% endif %}">
+            Scheduling {% if automation_enabled %}on{% else %}paused{% endif %}
+          </span>
+          <span class="env-chip">{{ env }}</span>
+          <span class="mono muted hide-xs">{{ request.user.username }}</span>
+          <form class="inline header-logout-desktop" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="btn btn-sm" type="submit">Log out</button>
+          </form>
+        </div>
+      </header>
+    </div>
+
+    <main id="main-content" class="workspace" tabindex="-1">
+      {% if messages %}
+      <ul class="messages-stack" aria-live="polite">
+        {% for message in messages %}
+        <li class="msg-item {% if message.tags %}{{ message.tags }}{% endif %}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">
+          <span>{{ message }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if not live_enabled %}
+      <div class="transport-strip" data-transport-strip="simulated">
+        <div class="transport-strip-main">
+          <span class="pill sim">SIMULATED</span>
+          <span>Live WhatsApp sending is disabled. Records marked SIMULATED are simulator entries, not live provider evidence.</span>
+        </div>
+      </div>
+      {% elif active_run %}
+      <div class="transport-strip is-live" data-transport-strip="live-run">
+        <div class="transport-strip-main">
+          <span class="pill live">RESTRICTED LIVE QUALIFICATION</span>
+          <span>Deal <strong class="mono">{{ active_run.deal.reference }}</strong> · operator <strong>{{ active_run.operator }}</strong> · expires <span class="tnum">{{ active_run.expires_at|ist }} IST</span> (single-customer qualification scope; live presentation requires verified delivery per message).</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="transport-strip is-danger" data-transport-strip="fail-closed">
+        <div class="transport-strip-main">
+          <span class="pill warn">FAIL-CLOSED</span>
+          <span><strong>LIVE MODE ENABLED — NO OPEN QUALIFICATION RUN.</strong> Live commercial mutations remain refused until a scoped run is opened.</span>
+        </div>
+      </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<dialog id="dr-confirm-dialog" class="dr-dialog" aria-labelledby="dr-confirm-title" aria-describedby="dr-confirm-body">
+  <div class="dr-dialog-head">
+    <h2 id="dr-confirm-title" class="dr-dialog-title">Confirm retailer action</h2>
+  </div>
+  <p id="dr-confirm-body" class="dr-dialog-body"></p>
+  <div class="dr-dialog-foot">
+    <button type="button" id="dr-confirm-cancel" class="btn">Cancel</button>
+    <button type="button" id="dr-confirm-accept" class="btn btn-primary">Confirm</button>
+  </div>
+</dialog>
+{% endblock %}

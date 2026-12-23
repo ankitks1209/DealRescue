@@ -1,0 +1,15 @@
+{
+  "_note": "Scenario INPUTS only. Expected totals are derived from catalogue records, never stored here. Customers are not modelled in M1.",
+  "scenarios": [
+    {"key": "primary_delivered_54000", "label": "Primary: original 65,000, delivered budget 54,000, 16 GB mandatory, monitor unnecessary",
+     "brief": {
+       "original_lines": [{"sku": "CPU-A1", "qty": 1}, {"sku": "MB-A1", "qty": 1}, {"sku": "RAM-16", "qty": 1}, {"sku": "SSD-1T", "qty": 1}, {"sku": "PSU-1", "qty": 1}, {"sku": "CASE-1", "qty": 1}, {"sku": "MON-1", "qty": 1}],
+       "budget_paise": 5400000, "budget_includes_delivery": true, "fulfilment": "delivery", "destination_pin": "999001",
+       "requirements": {"ram_min_gb": 16}, "permitted_removals": ["MON-1"]}},
+    {"key": "secondary_pickup_58000", "label": "Secondary regression: original 65,000, pickup budget 58,000, 16 GB mandatory, monitor unnecessary",
+     "brief": {
+       "original_lines": [{"sku": "CPU-A1", "qty": 1}, {"sku": "MB-A1", "qty": 1}, {"sku": "RAM-16", "qty": 1}, {"sku": "SSD-1T", "qty": 1}, {"sku": "PSU-1", "qty": 1}, {"sku": "CASE-1", "qty": 1}, {"sku": "MON-1", "qty": 1}],
+       "budget_paise": 5800000, "budget_includes_delivery": false, "fulfilment": "pickup", "destination_pin": null,
+       "requirements": {"ram_min_gb": 16}, "permitted_removals": ["MON-1"]}}
+  ]
+}

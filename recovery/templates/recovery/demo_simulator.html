@@ -1,0 +1,353 @@
+{% extends "recovery/_shell.html" %}
+{% load recovery_extras %}
+{% block title %}DealRescue · SIMULATED CUSTOMER Console ({{ deal.reference }}){% endblock %}
+
+{% block header_breadcrumb %}
+<a href="{% url 'recovery:dashboard' %}">Operations Overview</a>
+<svg class="icon-sm muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+<a href="{% url 'recovery:deal_detail' deal.reference %}" class="mono">{{ deal.reference }}</a>
+<svg class="icon-sm muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+<span class="breadcrumb-current">Simulated Customer Console</span>
+{% endblock %}
+
+{% block content %}
+<div class="sim-banner" role="note">
+  <span class="pill sim">SIMULATED CUSTOMER</span>
+  <span><strong>Isolated Demo Environment Only.</strong> Every action invokes the authoritative DealRescue services using SimulatedTransport — never live WhatsApp and never direct state assignment.</span>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">
+      <span>Simulated Customer Journey</span>
+      <span class="mono">{{ deal.reference }}</span>
+      <span class="pill {% if deal.status == 'confirmed' %}ok{% elif deal.status == 'recovery_active' %}info{% else %}sim{% endif %}">{{ deal.get_status_display }}</span>
+    </h1>
+    <p class="page-sub">
+      Customer <strong class="mono">{{ deal.customer.masked_phone }}</strong> ·
+      Original quotation {% if orig_quote %}<strong class="mono">{{ orig_quote.reference }}</strong> (<strong class="tnum">{{ orig_quote.total_payable_paise|inr }}</strong>){% else %}None{% endif %}
+      {% if order %} · Confirmed order <strong class="mono">{{ order.reference }}</strong> (<strong class="tnum">{{ order.total_payable_paise|inr }}</strong> · Payment pending · not revenue){% endif %}
+    </p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="{% url 'recovery:deal_detail' deal.reference %}">
+      <span>Inspect Retailer Deal Workspace</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+    </a>
+    <a class="btn" href="{% url 'recovery:inbox' %}?tab=open">Action Inbox</a>
+    <a class="btn" href="{% url 'recovery:dashboard' %}">Operations Overview</a>
+  </div>
+</div>
+
+{% if open_case %}
+<div class="alert-banner">
+  <div>
+    <strong>Open Retailer Intervention · <span class="mono">{{ open_case.reference }}</span> ({{ open_case.get_reason_display }}):</strong>
+    DealRescue did not invent or apply an autonomous discount — automation is paused for retailer review.
+    Native handoff: <strong>{{ open_case.get_handoff_status_display }}</strong>
+    {% if open_case.handoff_simulated %}<span class="pill sim">SIMULATED</span>{% endif %}.
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-sm" href="{% url 'recovery:inbox' %}?tab=open">Open Action Inbox</a>
+    {% if open_case.reason == "price_concession" and perms.recovery.add_linediscount and discount_source_quote %}
+    <a class="btn btn-sm btn-primary" href="/admin/recovery/linediscount/add/?source_quote={{ discount_source_quote.pk }}">Approve Line Discount in Admin</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <!-- Left: Persisted Simulated Conversation Thread -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Simulated conversation thread</h2>
+        <span class="panel-sub">Persisted <span class="mono">SimulatedMessage</span> &amp; <span class="mono">SimulatedInboundMessage</span> records (chronological).</span>
+      </div>
+      <span class="pill sim">SIMULATED</span>
+    </div>
+    {% if timeline %}
+    <div class="sim-chat-list">
+      {% for msg in timeline %}
+      <article class="sim-bubble {% if msg.direction == 'inbound' %}is-customer{% else %}is-outbound{% endif %}">
+        <div class="sim-bubble-head">
+          <strong>{{ msg.label }}</strong>
+          <span class="muted small tnum">{{ msg.ts|ist }} IST · {{ msg.status }}</span>
+        </div>
+        <pre class="sim-bubble-body">{{ msg.body }}</pre>
+        <div class="small muted mono">{{ msg.ref }}</div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8l11-5-3 10.5-2.5-3.5L2.5 8z"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">No simulated outreach sent yet</p>
+        <p class="empty-state-copy">Execute Step 1 on the right to run the authoritative recovery dispatch cycle on this eligible stalled quotation.</p>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Right: Guided Authoritative Actions -->
+  <div>
+    {% if not can_operate %}
+    <section class="panel">
+      <div class="panel-body small muted">
+        Read-only view: staff permission <span class="mono">recovery.change_deal</span> is required to run simulated actions.
+      </div>
+    </section>
+    {% else %}
+
+    <!-- Step 1: Outreach -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Step 1 · Trigger simulated recovery outreach</h2>
+          <span class="panel-sub">Runs <span class="mono">dispatch.run_cycle(transport=SimulatedTransport())</span>.</span>
+        </div>
+        {% if conv %}<span class="pill ok">Completed</span>{% elif eligible %}<span class="pill info">Due now</span>{% else %}<span class="pill">{{ eligibility_reason }}</span>{% endif %}
+      </div>
+      <div class="panel-body">
+        {% if conv %}
+        <p class="small muted m-0">Simulated conversation <span class="mono">{{ conv.reference }}</span> is active.</p>
+        {% else %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="run_outreach">
+          <button class="btn btn-primary" type="submit">Run Recovery Outreach Cycle</button>
+        </form>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Step 2: Express Requirements & Propose Brief -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Step 2 · Customer expresses requirements</h2>
+          <span class="panel-sub">Records customer message &amp; proposes authoritative <span class="mono">BR-...</span> brief.</span>
+        </div>
+        {% if latest_req %}<span class="pill {% if latest_req.status == 'confirmed' %}ok{% else %}sim{% endif %}">{{ latest_req.reference }} ({{ latest_req.status }})</span>{% endif %}
+      </div>
+      <div class="panel-body">
+        <form method="post" class="sim-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="propose_requirements">
+          <div class="filter-group">
+            <label class="filter-label" for="sim-msg">Customer WhatsApp message (SIMULATED CUSTOMER)</label>
+            <input class="filter-input" id="sim-msg" name="customer_message" type="text" value="₹65,000 is above my budget. I need delivery to {{ default_pin }} within ₹54,000 including delivery, at least 16 GB RAM, and I already own a monitor." required>
+          </div>
+          <div class="sim-form-grid">
+            <div class="filter-group">
+              <label class="filter-label" for="sim-budget">Budget (₹ incl. delivery)</label>
+              <input class="filter-input" id="sim-budget" name="budget_rupees" type="number" value="54000" min="1000">
+            </div>
+            <div class="filter-group">
+              <label class="filter-label" for="sim-ram">Min RAM (GB)</label>
+              <input class="filter-input" id="sim-ram" name="min_ram_gb" type="number" value="16" min="4">
+            </div>
+            <div class="filter-group">
+              <label class="filter-label" for="sim-fulfil">Fulfilment</label>
+              <select class="filter-select" id="sim-fulfil" name="fulfilment">
+                <option value="delivery" selected>Delivery</option>
+                <option value="pickup">Store pickup</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label" for="sim-pin">Verified PIN</label>
+              <input class="filter-input" id="sim-pin" name="destination_pin" type="text" value="{{ default_pin }}">
+            </div>
+          </div>
+          <label class="sim-check small">
+            <input type="checkbox" name="owned_monitor" value="1" checked>
+            <span>Customer already owns a monitor (remove optional monitor)</span>
+          </label>
+          <div>
+            <button class="btn btn-primary" type="submit"{% if not conv or order %} disabled{% endif %}>Send Customer Message &amp; Propose Brief</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Step 3: Explicit Brief Confirmation & Optimization -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Step 3 · Confirm requirement brief &amp; run optimization</h2>
+          <span class="panel-sub">Backend refuses vague replies; exact <span class="mono">CONFIRM BR-...</span> runs the optimizer.</span>
+        </div>
+        {% if confirmed_req %}<span class="pill ok">Confirmed</span>{% endif %}
+      </div>
+      <div class="panel-body">
+        <form method="post" class="sim-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="confirm_brief">
+          <div class="filter-group">
+            <label class="filter-label" for="sim-confirm-br">Customer confirmation reply</label>
+            <input class="filter-input mono" id="sim-confirm-br" name="confirm_text" type="text" value="{% if latest_req %}CONFIRM {{ latest_req.reference }}{% endif %}" placeholder="CONFIRM BR-..." required>
+          </div>
+          <div>
+            <button class="btn btn-primary" type="submit"{% if not latest_req or order %} disabled{% endif %}>Send Confirmation &amp; Run Optimization</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Step 4: Ranked Candidates & Create/Present Revised Quote -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Step 4 · Ranked feasible options &amp; revised quotation</h2>
+          <span class="panel-sub">Persisted candidates from the real optimizer (zero hardcoded prices).</span>
+        </div>
+        {% if focus_quote %}<span class="pill info">{{ focus_quote.reference }}</span>{% endif %}
+      </div>
+      {% if candidate_rows %}
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Ranked optimization candidates">
+        <table>
+          <thead><tr><th>Rank</th><th>Configuration</th><th class="num">Payable</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for c in candidate_rows %}
+            <tr>
+              <td><strong class="tnum">#{{ c.candidate.rank }}</strong></td>
+              <td>
+                <strong>{{ c.config_label }}</strong>
+                {% if c.is_synthetic %}<span class="pill">Synthetic demo fixture</span>{% else %}<span class="pill ok">OEM Verified</span>{% endif %}
+                {% if c.savings_paise %}<br><span class="pill ok tnum">Saves {{ c.savings_paise|inr }}</span>{% endif %}
+              </td>
+              <td class="num"><strong>{{ c.candidate.total_payable_paise|inr }}</strong></td>
+              <td class="nowrap">
+                <form method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="create_present_offer">
+                  <input type="hidden" name="candidate_ref" value="{{ c.candidate.reference }}">
+                  <button class="btn btn-sm btn-primary" type="submit"{% if order %} disabled{% endif %}>Create &amp; Present</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if has_synthetic_candidate %}
+      <div class="panel-body small muted border-t">
+        <strong>Catalogue scope note:</strong> Complete bounded enumeration across all verified offerable configurations in the active demo database — OEM-verified builds and synthetic demo fixtures are both ranked truthfully by payable price with provenance labelled (zero silent filtering).
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="panel-body small muted">Confirm the requirement brief in Step 3 to populate ranked feasible configurations.</div>
+      {% endif %}
+
+      {% if current_eval and current_eval.rejected %}
+      <div class="accordion-list border-t">
+        <details class="evidence-box" open>
+          <summary>
+            <span class="evidence-summary-left small">
+              <svg class="evidence-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+              <span>Rejected configurations ({{ current_eval.rejected|length }} excluded by hard constraints)</span>
+            </span>
+          </summary>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Rejected configurations">
+            <table>
+              <tbody>
+                {% for rej in current_eval.rejected %}
+                <tr>
+                  <td class="small"><strong>{{ rej.configuration }}</strong></td>
+                  <td class="num small">{{ rej.total_payable_paise|inr }}</td>
+                  <td class="small">{% for code in rej.reasons %}<span class="pill warn">{{ code|human_reason }}</span> {% endfor %}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Step 4B: Request Further Price Concession (Retailer Escalation) -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Step 4B · Request price concession (retailer escalation)</h2>
+          <span class="panel-sub">DealRescue never invents discounts — escalates to the Retailer Action Inbox for human approval.</span>
+        </div>
+        {% if open_case %}<span class="pill warn">{{ open_case.reference }} · Open</span>
+        {% elif focus_quote and focus_quote.replaces_id %}<span class="pill ok">Discounted {{ focus_quote.reference }}</span>{% endif %}
+      </div>
+      <div class="panel-body">
+        {% if open_case %}
+        <p class="small muted m-0">
+          Case <strong class="mono">{{ open_case.reference }}</strong> is open ({{ open_case.get_handoff_status_display }}).
+          Review in <a href="{% url 'recovery:inbox' %}?tab=open">Retailer Action Inbox</a>
+          {% if perms.recovery.add_linediscount and discount_source_quote %}
+          or <a href="/admin/recovery/linediscount/add/?source_quote={{ discount_source_quote.pk }}"><strong>approve a commercially valid line discount in Admin</strong></a>.
+          {% endif %}
+        </p>
+        {% else %}
+        <form method="post" class="sim-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="request_discount">
+          <div class="filter-group">
+            <label class="filter-label" for="sim-disc-msg">Customer discount request (SIMULATED CUSTOMER)</label>
+            <input class="filter-input" id="sim-disc-msg" name="discount_message" type="text" value="Can you offer ₹1,000 extra discount on the Intel i5-12400 CPU so I can confirm today?" required>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="sim-disc-budget">Customer target budget hint (₹, unverified)</label>
+            <input class="filter-input" id="sim-disc-budget" name="requested_budget_rupees" type="number" value="44000" min="1000">
+          </div>
+          <div>
+            <button class="btn" type="submit"{% if not conv or order or not focus_quote %} disabled{% endif %}>Send Concession Request (Escalate to Retailer)</button>
+          </div>
+        </form>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Step 5 & 6: Explicit Quotation Confirmation & Idempotent Replay -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Step 5 &amp; 6 · Confirm quotation &amp; test idempotent replay</h2>
+          <div class="panel-sub">
+          Atomic stock reservation &amp; payment-pending order (not revenue) only on exact <span class="mono">CONFIRM Q-...</span>.
+          {% if focus_quote and focus_quote.replaces_id %}<br><strong class="ok">Active replacement offer {{ focus_quote.reference }} ({{ focus_quote.total_payable_paise|inr }}) with retailer-approved line discount.</strong>{% endif %}
+        </div>
+        </div>
+        {% if order %}<span class="pill ok">{{ order.reference }}</span>{% endif %}
+      </div>
+      <div class="panel-body">
+        {% if not order %}
+        <form method="post" class="sim-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="confirm_order">
+          <div class="filter-group">
+            <label class="filter-label" for="sim-confirm-quote">Customer acceptance message</label>
+            <input class="filter-input mono" id="sim-confirm-quote" name="confirm_text" type="text" value="{% if focus_quote and focus_quote.status == 'presented' %}CONFIRM {{ focus_quote.reference }}{% endif %}" placeholder="CONFIRM Q-..." required>
+          </div>
+          <div>
+            <button class="btn btn-primary" type="submit"{% if not focus_quote or focus_quote.status != 'presented' %} disabled{% endif %}>Send Acceptance &amp; Reserve Stock</button>
+          </div>
+        </form>
+        {% else %}
+        <div class="small mb-md">
+          <strong>Order {{ order.reference }}</strong> · <span class="tnum">{{ order.total_payable_paise|inr }}</span> ·
+          <span class="pill sim">Payment pending</span> <span class="muted">not revenue</span><br>
+          Held SKUs: <span class="mono">{{ order_holds }}</span>
+        </div>
+        <form method="post" class="inline">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="replay_confirm">
+          <button class="btn" type="submit">Replay Exact Confirmation (Verify Idempotency)</button>
+        </form>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

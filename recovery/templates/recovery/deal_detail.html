@@ -1,0 +1,788 @@
+{% extends "recovery/_shell.html" %}
+{% load recovery_extras %}
+{% block title %}DealRescue · {{ deal.reference }} Workspace{% endblock %}
+
+{% block sidebar_sections %}
+<div>
+  <div class="nav-group-label">On This Deal</div>
+  <ul class="nav-list nav-list-sub" data-nav-indicator data-scrollspy>
+    <li class="nav-indicator" aria-hidden="true"></li>
+    <li>
+      <a class="nav-item" href="#requirements">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h10M3 8h7M3 11.5h5"/></svg>
+          <span>Requirements</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="nav-item" href="#comparison">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="5" height="10" rx="1"/><rect x="9" y="3" width="5" height="10" rx="1"/></svg>
+          <span>Quote Comparison</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="nav-item" href="#candidates">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+          <span>Candidates &amp; Rejections</span>
+        </span>
+      </a>
+    </li>
+    {% if focus_config %}
+    <li>
+      <a class="nav-item" href="#oem-evidence">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/><path d="M6.5 2v2.5M9.5 2v2.5M6.5 11.5V14M9.5 11.5V14"/></svg>
+          <span>OEM Evidence</span>
+        </span>
+      </a>
+    </li>
+    {% endif %}
+    <li>
+      <a class="nav-item" href="#order-cases">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5L8 2l5.5 3v6L8 14l-5.5-3V5z"/></svg>
+          <span>Order &amp; Cases</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="nav-item" href="#deal-audit">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+          <span>Audit History</span>
+        </span>
+      </a>
+    </li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block header_breadcrumb %}
+<a href="{% url 'recovery:dashboard' %}">Operations Overview</a>
+<svg class="icon-sm muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+<a href="{% url 'recovery:pipeline' %}">Recovery Pipeline</a>
+<svg class="icon-sm muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+<span class="breadcrumb-current mono">{{ deal.reference }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">
+      <span class="mono">{{ deal.reference }}</span>
+      {% if deal.status == "confirmed" %}<span class="pill ok">{{ deal.get_status_display }}</span>
+      {% elif deal.status == "escalated" or deal.status == "opted_out" %}<span class="pill warn">{{ deal.get_status_display }}</span>
+      {% elif eligible %}<span class="pill info">{{ recovery_label }}</span>
+      {% else %}<span class="pill">{{ recovery_label }}</span>{% endif %}
+      {% if deal.is_synthetic %}<span class="pill">synthetic</span>{% endif %}
+    </h1>
+    <p class="page-sub">
+      Customer <strong class="mono">{{ deal.customer.masked_phone }}</strong> ·
+      Consent: {% if deal.customer.opted_out_at %}<strong class="warn">Opted out (<span class="tnum">{{ deal.customer.opted_out_at|ist }}</span> IST)</strong>
+      {% elif deal.customer.opted_in_at %}<strong class="ok">Consented (<span class="tnum">{{ deal.customer.opted_in_at|ist }}</span> IST)</strong>
+      {% else %}<strong class="muted">No consent</strong>{% endif %} ·
+      Last activity <span class="tnum">{{ deal.last_activity_at|ist }} IST</span> ·
+      Kipps Contacts: {% if contacts_sync_event and contacts_sync_event.kind == "contacts.synced" %}<strong class="ok">Synced</strong> (<span class="mono">{{ contacts_sync_event.detail.tag|default:contacts_sync_event.detail.stage }}</span> · <span class="tnum">{{ contacts_sync_event.created_at|ist }} IST</span>)
+      {% elif contacts_sync_event %}<strong class="warn">Sync failed</strong> (<span class="mono">{{ contacts_sync_event.detail.error_code }}</span>)
+      {% else %}<span class="muted">Not synced yet</span>{% endif %}
+    </p>
+  </div>
+  {% if perms.recovery.add_linediscount or perms.recovery.add_deliveryaddress or perms.recovery.change_escalationcase and cases or perms.recovery.change_order and order %}
+  <div class="head-actions">
+    {% if perms.recovery.add_linediscount %}
+    <a class="btn" href="/admin/recovery/linediscount/add/{% if discount_source_quote %}?source_quote={{ discount_source_quote.pk }}{% endif %}">
+      <span>Approve Line Discount</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+    </a>
+    {% endif %}
+    {% if perms.recovery.add_deliveryaddress %}
+    <a class="btn" href="/admin/recovery/deliveryaddress/add/">
+      <span>Verify Address</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+    </a>
+    {% endif %}
+    {% if perms.recovery.change_escalationcase and cases %}
+    <a class="btn" href="/admin/recovery/escalationcase/">
+      <span>Manage Cases</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+    </a>
+    {% endif %}
+    {% if perms.recovery.change_order and order %}
+    <a class="btn" href="/admin/recovery/order/{{ order.pk }}/change/">
+      <span>Release / Manage Order</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Connected Neutral-First 5-Stage Progress Rail -->
+<div class="stepper-rail" aria-label="Deal recovery lifecycle">
+  {% for s in lifecycle_steps %}
+  <div class="step {{ s.state }}">
+    <div class="step-top">
+      <span class="step-index tnum">
+        {% if s.state == "done" %}
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+        {% endif %}
+        <span>Step {{ forloop.counter }}</span>
+      </span>
+      <span class="step-badge">{{ s.badge }}</span>
+    </div>
+    <div class="step-title">{{ s.title }}</div>
+    <div class="step-detail">{{ s.detail }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Next Operational Action Callout -->
+<div class="next-action-bar" data-next-action>
+  <div>
+    <strong>Next step:</strong> {{ next_action }}
+    {% if is_stalled_quote %}
+    <div class="small muted mt-xs">
+      <strong>Quotation issued · not an order (0 stock reserved).</strong>
+      {% if eligible %}Eligible now for authorized recovery outreach.{% elif due_at %}Waiting until <span class="tnum">{{ due_at|ist }} IST</span>.{% else %}Recovery status: {{ recovery_label }}.{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="head-actions">
+    {% if env == "demo" and not live_enabled and perms.recovery.change_deal %}
+    <a class="btn btn-sm btn-primary" href="{% url 'recovery:demo_simulator' deal.reference %}">Simulated Customer Console</a>
+    {% endif %}
+    <a class="btn btn-sm" href="{% url 'recovery:pipeline' %}">Back to Pipeline</a>
+  </div>
+</div>
+
+{% if cases %}
+{% for c in cases %}{% if c.status == "open" %}
+<div class="alert-banner">
+  <div>
+    <strong>Open Retailer Intervention · <span class="mono">{{ c.reference }}</span>:</strong>
+    {{ c.get_reason_display }}{% if c.summary %} — {{ c.summary }}{% endif %}.
+    Native handoff: <strong>{{ c.get_handoff_status_display }}</strong>
+    {% if c.handoff_simulated %}<span class="pill sim">SIMULATED</span>{% endif %}.
+  </div>
+  <div class="head-actions">
+    {% if c.reason == "price_concession" and perms.recovery.add_linediscount and discount_source_quote %}
+    <a class="btn btn-sm btn-primary" href="/admin/recovery/linediscount/add/?source_quote={{ discount_source_quote.pk }}">Approve Line Discount</a>
+    {% endif %}
+    <a class="btn btn-sm" href="{% url 'recovery:inbox' %}?tab=open">Open Action Inbox</a>
+    <span class="pill warn">Automation blocked</span>
+  </div>
+</div>
+{% endif %}{% endfor %}
+{% endif %}
+
+{% if focus_savings_paise is not None and focus_savings_paise > 0 %}
+<div class="savings-strip">
+  <div>
+    <strong>Optimized Quotation Savings: <span class="tnum">{{ focus_savings_paise|inr }}</span></strong>
+    {% if focus_quote %}
+      (<span class="tnum">{{ original_quote.total_payable_paise|inr }}</span> to <span class="tnum">{{ focus_quote.total_payable_paise|inr }}</span>
+      {% if focus_quote.fulfilment == "delivery" %} including delivery &amp; GST{% endif %})
+    {% endif %}
+  </div>
+  <div class="small tnum">
+    {% if focus_budget %}
+      Budget cap <strong>{{ focus_budget.budget_paise|inr }}</strong> · Headroom <strong>{{ focus_budget.headroom_paise|inr }}</strong>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Customer Requirements Brief -->
+<section class="panel" id="requirements">
+  <div class="panel-head">
+    <div>
+      <h2>Customer requirements brief</h2>
+      <span class="panel-sub">Persisted requirement revisions — optimization executes strictly after customer confirmation (<span class="mono">CONFIRM BR-...</span>).</span>
+    </div>
+    {% if latest_req %}
+      <div class="head-actions">
+        <span class="mono small muted">{{ latest_req.reference|default:"unreferenced" }} (rev {{ latest_req.revision }})</span>
+        {% if latest_req.status == "confirmed" %}<span class="pill ok">Customer Confirmed</span>
+        {% else %}<span class="pill sim">Proposed · Awaiting CONFIRM</span>{% endif %}
+        {% if latest_req.live_presented_message_id %}<span class="pill live">LIVE</span>
+        {% elif latest_req.presented_message_id %}<span class="pill sim">SIMULATED</span>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+  {% if latest_req %}
+  <div class="panel-body">
+    <dl class="kv-grid">
+      <div class="kv-item">
+        <dt>Budget limit</dt>
+        <dd class="tnum">{% if latest_req.data.budget_paise %}{{ latest_req.data.budget_paise|inr }}{% if latest_req.data.fulfilment == "delivery" and latest_req.data.budget_includes_delivery %} <span class="small muted">(incl. delivery)</span>{% endif %}{% else %}No budget cap{% endif %}</dd>
+      </div>
+      <div class="kv-item">
+        <dt>Fulfilment &amp; verified PIN</dt>
+        <dd>
+          {{ latest_req.data.fulfilment|title }}
+          {% if latest_req.data.destination_pin %}<span class="mono">PIN {{ latest_req.data.destination_pin }}</span>{% endif %}
+          {% if active_address %}<br><span class="small ok">Address verified (<span class="mono">PIN {{ active_address.pin_code }}</span> by {{ active_address.verified_by }})</span>{% endif %}
+        </dd>
+      </div>
+      <div class="kv-item">
+        <dt>Mandatory specifications</dt>
+        <dd>
+          {% if latest_req.data.min_ram_gb %}<span class="pill info">Min {{ latest_req.data.min_ram_gb }} GB RAM</span>{% endif %}
+          {% if latest_req.data.min_storage_gb %}<span class="pill info">Min {{ latest_req.data.min_storage_gb }} GB SSD</span>{% endif %}
+          {% if not latest_req.data.min_ram_gb and not latest_req.data.min_storage_gb %}<span class="muted">None specified</span>{% endif %}
+        </dd>
+      </div>
+      <div class="kv-item">
+        <dt>Owned roles / removals</dt>
+        <dd>
+          {% if latest_req.data.owned_roles %}Owned: <strong>{{ latest_req.data.owned_roles|join:", " }}</strong>{% endif %}
+          {% if latest_req.data.remove_items %}{% if latest_req.data.owned_roles %}<br>{% endif %}Remove: <span class="mono">{{ latest_req.data.remove_items|join:", " }}</span>{% endif %}
+          {% if latest_req.data.permitted_removals %}<br>Permitted optional: <span class="mono">{{ latest_req.data.permitted_removals|join:", " }}</span>{% endif %}
+          {% if not latest_req.data.owned_roles and not latest_req.data.remove_items and not latest_req.data.permitted_removals %}<span class="muted">None</span>{% endif %}
+        </dd>
+      </div>
+      <div class="kv-item">
+        <dt>Brief evidence</dt>
+        <dd class="small">
+          Provenance: <strong>{{ latest_req_source_label }}</strong>
+          {% if latest_req.presented_at %}<br>Presented: <span class="tnum">{{ latest_req.presented_at|ist }} IST</span>{% endif %}
+          {% if latest_req.confirmed_at %}<br>Confirmed: <strong class="ok tnum">{{ latest_req.confirmed_at|ist }} IST</strong>{% endif %}
+        </dd>
+      </div>
+    </dl>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M3 8h7M3 11.5h5"/></svg>
+    </div>
+    <div>
+      <p class="empty-state-title">No customer-confirmed requirement brief yet</p>
+      <p class="empty-state-copy">Optimization runs only after the customer explicitly confirms a backend-rendered requirement brief.</p>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Baseline-Aligned Original vs Optimized Quotation Comparison -->
+<div class="grid-compare" id="comparison">
+  <div class="quote-card">
+    <div class="quote-card-head">
+      <div>
+        <span class="small muted">Original Quotation (Persisted Snapshot)</span>
+        <div class="head-actions mt-xs">
+          <strong class="mono">{% if original_quote %}{{ original_quote.reference }}{% else %}None{% endif %}</strong>
+          {% if original_quote %}<span class="pill">{{ original_quote.get_status_display }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="quote-total">{% if original_quote %}{{ original_quote.total_payable_paise|inr }}{% else %}—{% endif %}</div>
+    </div>
+    {% if original_quote %}
+    <div class="quote-meta-strip muted">
+      <div>Persisted retailer quotation snapshot · Line-level GST included</div>
+      <div>
+        Issued <span class="tnum">{{ original_quote.issued_at|ist }} IST</span> ·
+        Expires <span class="tnum">{{ original_quote.expires_at|ist }} IST</span>
+        {% if original_expired %}<span class="pill warn">Expired</span>{% endif %}
+      </div>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Original quotation lines">
+      <table>
+        <thead><tr><th>SKU / Component</th><th>Role</th><th class="num">Qty</th><th class="num">Payable (incl. tax)</th></tr></thead>
+        <tbody>
+          {% for line in original_lines %}
+          <tr>
+            <td><strong class="mono">{{ line.sku_snapshot }}</strong><br><span class="muted small">{{ line.name_snapshot }}</span></td>
+            <td class="small">{{ line.product.role|role_label }}</td>
+            <td class="num">{{ line.quantity }}</td>
+            <td class="num">{{ line.line_payable_paise|inr }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h5.5L13 6v7.5H4V2.5z"/><path d="M9.5 2.5V6H13"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">No original quotation recorded</p>
+        <p class="empty-state-copy">An original persisted quotation is required before recovery outreach or optimization.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="quote-card{% if focus_quote %} optimized{% endif %}">
+    <div class="quote-card-head">
+      <div>
+        <span class="small muted">Optimized / Revised Quotation (Persisted Snapshot)</span>
+        <div class="head-actions mt-xs">
+          {% if focus_quote %}
+            <strong class="mono">{{ focus_quote.reference }}</strong>
+            <span class="pill {% if focus_quote.status == 'accepted' %}ok{% elif focus_quote.status == 'presented' %}info{% endif %}">{{ focus_quote.get_status_display }}</span>
+            {% if focus_quote.live_presented_message_id %}<span class="pill live">LIVE</span>
+            {% elif focus_quote.presented_message_id %}<span class="pill sim">SIMULATED</span>{% endif %}
+          {% else %}
+            <strong class="muted">Not issued yet</strong>
+          {% endif %}
+        </div>
+      </div>
+      <div class="quote-total {% if focus_quote %}ok{% else %}muted{% endif %}">
+        {% if focus_quote %}{{ focus_quote.total_payable_paise|inr }}{% else %}—{% endif %}
+      </div>
+    </div>
+    {% if focus_quote %}
+    <div class="quote-meta-strip">
+      <div>
+        {% if focus_config_label %}<strong>{{ focus_config_label }}</strong> · {% endif %}
+        {{ focus_quote.fulfilment|title }}{% if focus_quote.destination_pin %} (<span class="mono">PIN {{ focus_quote.destination_pin }}</span>){% endif %}{% if focus_delivery_payable_paise %} · Delivery <span class="tnum">{{ focus_delivery_payable_paise|inr }}</span>{% endif %}
+      </div>
+      <div class="muted">
+        Issued <span class="tnum">{{ focus_quote.issued_at|ist }} IST</span> ·
+        Expires <span class="tnum">{{ focus_quote.expires_at|ist }} IST</span>{% if focus_quote.presented_at %} · Presented <span class="tnum">{{ focus_quote.presented_at|ist }} IST</span>{% endif %}
+      </div>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Optimized quotation lines">
+      <table>
+        <thead><tr><th>SKU / Component</th><th>Role</th><th class="num">Qty</th><th class="num">Payable (incl. tax)</th></tr></thead>
+        <tbody>
+          {% for line in focus_lines %}
+          <tr>
+            <td>
+              <strong class="mono">{{ line.sku_snapshot }}</strong>
+              {% if line.discount_net_paise %} <span class="pill ok">Retailer discount</span>{% endif %}
+              <br><span class="muted small">{{ line.name_snapshot }}</span>
+            </td>
+            <td class="small">{{ line.product.role|role_label }}</td>
+            <td class="num">{{ line.quantity }}</td>
+            <td class="num">{{ line.line_payable_paise|inr }}</td>
+          </tr>
+          {% endfor %}
+          {% if focus_delivery_payable_paise %}
+          <tr>
+            <td colspan="3"><strong>Retailer-backed delivery service</strong> <span class="muted small">(<span class="mono">PIN {{ focus_quote.destination_pin }}</span>, incl. tax)</span></td>
+            <td class="num"><strong>{{ focus_delivery_payable_paise|inr }}</strong></td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h5.5L13 6v7.5H4V2.5z"/><path d="M9.5 2.5V6H13"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">No revised quotation prepared yet</p>
+        <p class="empty-state-copy">Once the customer confirms requirements and selects a verified candidate, the immutable revised offer appears here side-by-side with the original quotation.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Component-Level Substitutions & Removals -->
+{% if diff_rows %}
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Component-level substitutions &amp; removals</h2>
+      <span class="panel-sub">Exact line diff between persisted <span class="mono">{{ original_quote.reference }}</span> and <span class="mono">{{ focus_quote.reference }}</span>.</span>
+    </div>
+  </div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Component substitutions and removals">
+    <table>
+      <thead>
+        <tr><th>Role</th><th>Original Component</th><th>Optimized Component</th><th>Change</th></tr>
+      </thead>
+      <tbody>
+        {% for d in diff_rows %}
+        <tr class="{% if d.status == 'substituted' %}row-diff-sub{% elif d.status == 'removed' %}row-diff-rem{% endif %}">
+          <td><strong>{{ d.role|role_label }}</strong></td>
+          <td>
+            {% if d.orig_sku %}<span class="mono">{{ d.orig_sku }}</span><br><span class="muted small">{{ d.orig_name }}</span>{% else %}—{% endif %}
+          </td>
+          <td>
+            {% if d.new_sku %}<strong class="mono">{{ d.new_sku }}</strong><br><span class="muted small">{{ d.new_name }}</span>{% else %}<span class="muted">Removed</span>{% endif %}
+          </td>
+          <td>
+            {% if d.status == "substituted" %}<span class="pill info">Substituted</span>
+            {% elif d.status == "removed" %}<span class="pill warn">{{ d.reason }}</span>
+            {% elif d.status == "added" %}<span class="pill ok">Added</span>
+            {% else %}<span class="status-dot">Unchanged</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if focus_tradeoffs %}
+  <div class="panel-body small muted border-t">
+    <strong>Persisted optimizer notes:</strong> {{ focus_tradeoffs|join:" · " }}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<!-- Persisted Ranked Candidates + Current Read-Only Rejections (C1 & C2 Separation) -->
+<div class="grid-2" id="candidates">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Persisted ranked candidates</h2>
+        <span class="panel-sub">Historical feasible options saved during optimization (ranked by payable price, preferences, fewer changes).</span>
+      </div>
+    </div>
+    {% if candidate_rows %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Persisted ranked candidates">
+      <table>
+        <thead><tr><th>Rank</th><th>Configuration &amp; evidence</th><th class="num">Payable</th><th>Savings &amp; specs</th></tr></thead>
+        <tbody>
+          {% for c in candidate_rows %}
+          <tr>
+            <td><strong class="tnum">#{{ c.candidate.rank }}</strong><br><span class="muted small mono">{{ c.candidate.reference }}</span></td>
+            <td>
+              <strong>{{ c.config_label }}</strong>
+              {% if c.is_synthetic %}<span class="pill">Synthetic demo fixture</span>{% else %}<span class="pill ok">OEM Verified</span>{% endif %}
+              <br><span class="muted small mono">{{ c.evidence_ref }} (rev {{ c.evidence_rev }})</span>
+            </td>
+            <td class="num"><strong>{{ c.candidate.total_payable_paise|inr }}</strong></td>
+            <td class="small">
+              {% if c.savings_paise is not None %}<span class="pill ok tnum">Saves {{ c.savings_paise|inr }}</span>{% endif %}
+              {% if c.ram_gb %}<br><span class="muted tnum">RAM: {{ c.ram_gb }} GB{% if c.storage_gb %} · SSD: {{ c.storage_gb }} GB{% endif %}</span>{% endif %}
+              {% if c.changed_roles %}<br><span class="muted">Changed: {{ c.changed_roles }}</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if has_synthetic_candidate %}
+    <div class="panel-body small muted border-t">
+      <strong>Catalogue scope note:</strong> Complete bounded enumeration across all verified offerable configurations in the active database — OEM-verified builds and synthetic demo fixtures are ranked truthfully by payable price with provenance labelled (zero silent filtering).
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">No persisted optimization candidates yet</p>
+        <p class="empty-state-copy">Ranked compatible builds are persisted when optimization runs on confirmed requirements.</p>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Rejected verified configurations</h2>
+        <span class="panel-sub">
+          {% if current_eval %}
+            <strong>Current read-only evaluation</strong> at <span class="tnum">{{ current_eval.evaluated_at|ist }} IST</span> (lock-free; not a persisted historical decision).
+          {% else %}
+            Available once the customer confirms a requirement brief.
+          {% endif %}
+        </span>
+      </div>
+      {% if current_eval %}<span class="pill info">Current read-only evaluation</span>{% endif %}
+    </div>
+    {% if current_eval and current_eval.rejected %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Rejected verified configurations">
+      <table>
+        <thead><tr><th>Verified configuration</th><th class="num">Current total</th><th>Rejection reason</th></tr></thead>
+        <tbody>
+          {% for rej in current_eval.rejected %}
+          <tr>
+            <td><strong>{{ rej.configuration }}</strong></td>
+            <td class="num">{{ rej.total_payable_paise|inr }}</td>
+            <td>
+              {% for code in rej.reasons %}
+                <span class="pill warn">{{ code|human_reason }}</span>
+              {% endfor %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% elif current_eval %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">No rejected configurations</p>
+        <p class="empty-state-copy">All current offerable configurations satisfied the confirmed requirements at <span class="tnum">{{ current_eval.evaluated_at|ist }} IST</span>.</p>
+      </div>
+    </div>
+    {% elif current_eval_note %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.2v3.2M8 10.8h.01"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">Current evaluation skipped</p>
+        <p class="empty-state-copy">{{ current_eval_note }}</p>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M3 8h7M3 11.5h5"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">No active confirmed brief</p>
+        <p class="empty-state-copy">No customer-confirmed requirement brief is active for current read-only rejection evaluation.</p>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<!-- OEM 7-Area Compatibility Provenance -->
+{% if focus_config %}
+<section class="panel" id="oem-evidence">
+  <div class="panel-head">
+    <div>
+      <h2>OEM compatibility evidence</h2>
+      <span class="panel-sub">Persisted 7-area verification record governing <strong class="mono">{{ focus_config.evidence_reference }}</strong> (revision {{ focus_config.evidence_revision }}).</span>
+    </div>
+    <div class="head-actions">
+      <span class="pill ok">{{ focus_config.get_status_display }}</span>
+      <span class="muted small">Verified by <strong>{{ focus_config.verified_by }}</strong> · <span class="tnum">{{ focus_config.verified_at|ist }} IST</span></span>
+    </div>
+  </div>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="OEM configuration components">
+    <table>
+      <thead><tr><th>SKU</th><th>Role</th><th>Manufacturer</th><th>Hardware model</th><th>OEM part number</th><th>Provenance</th></tr></thead>
+      <tbody>
+        {% for item in focus_config_items %}
+        <tr>
+          <td class="mono"><strong>{{ item.product.sku }}</strong></td>
+          <td class="small">{{ item.product.role|role_label }}</td>
+          <td>{{ item.product.manufacturer }}</td>
+          <td>{{ item.product.hardware_model }}</td>
+          <td class="mono small">{{ item.product.part_number }}</td>
+          <td>{% if item.product.is_synthetic %}<span class="pill sim">SYNTHETIC</span>{% else %}<span class="pill ok">OEM Verified</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="accordion-list">
+    <details class="evidence-box">
+      <summary>
+        <span class="evidence-summary-left">
+          <svg class="evidence-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+          <span>7-area OEM compatibility coverage &amp; verification fingerprint</span>
+        </span>
+        <span class="evidence-summary-right small muted">
+          <span>{{ focus_config_coverage|length }} areas verified</span>
+        </span>
+      </summary>
+      <div class="coverage-grid">
+        {% for area in focus_config_coverage %}
+        <div class="coverage-cell">
+          <div class="coverage-cell-head">
+            <span>{{ area.key|coverage_label }}</span>
+            <span class="pill {% if area.status == 'evidence' %}ok{% else %}info{% endif %}">{{ area.status }}</span>
+          </div>
+          <div class="small muted">{{ area.detail }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="panel-body small muted border-t">
+        Canonical key: <span class="mono">{{ focus_config.canonical_key }}</span>
+      </div>
+    </details>
+  </div>
+</section>
+{% endif %}
+
+<!-- Order & Reservation + Escalation Cases -->
+<div class="grid-2" id="order-cases">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Order &amp; stock reservation</h2>
+        <span class="panel-sub">Atomic inventory hold created only on verified customer acceptance.</span>
+      </div>
+      {% if order and perms.recovery.change_order %}
+      <a class="btn btn-sm" href="/admin/recovery/order/{{ order.pk }}/change/">
+        <span>Release / Manage</span>
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+      </a>
+      {% endif %}
+    </div>
+    {% if order %}
+    <div class="panel-body">
+      <dl class="kv-grid">
+        <div class="kv-item">
+          <dt>Order reference</dt>
+          <dd class="mono">{{ order.reference }} {% if order.is_simulated %}<span class="pill sim">SIMULATED</span>{% else %}<span class="pill live">LIVE</span>{% endif %}</dd>
+        </div>
+        <div class="kv-item">
+          <dt>Total payable</dt>
+          <dd class="tnum">{{ order.total_payable_paise|inr }}</dd>
+        </div>
+        <div class="kv-item">
+          <dt>Payment status</dt>
+          <dd><span class="pill sim">Payment pending</span> <span class="small muted">not revenue</span></dd>
+        </div>
+        <div class="kv-item">
+          <dt>Reservation status</dt>
+          <dd>
+            <span class="status-dot {% if order.reservation.status == 'active' %}is-ok{% endif %}">{{ order.reservation.get_status_display }}</span>
+            {% if order_overdue %} <span class="pill warn">review overdue</span>{% endif %}
+          </dd>
+        </div>
+        <div class="kv-item">
+          <dt>Confirmed / review due (IST)</dt>
+          <dd class="tnum small">{{ order.confirmed_at|ist }}<br><span class="muted">{{ order.review_due_at|ist }}</span></dd>
+        </div>
+        <div class="kv-item">
+          <dt>Held SKUs</dt>
+          <dd class="mono small">{{ order_holds }}</dd>
+        </div>
+      </dl>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5L8 2l5.5 3v6L8 14l-5.5-3V5z"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">No confirmed order yet</p>
+        <p class="empty-state-copy">Stock is never held during browsing or quote preparation.</p>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Retailer intervention &amp; handoff cases</h2>
+        <span class="panel-sub">Human-review exceptions and Kipps native handoff verification state.</span>
+      </div>
+      {% if perms.recovery.change_escalationcase and cases %}
+      <a class="btn btn-sm" href="/admin/recovery/escalationcase/">
+        <span>Resolve in Admin</span>
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+      </a>
+      {% endif %}
+    </div>
+    {% if case_rows %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Deal retailer cases">
+      <table>
+        <thead><tr><th>Case</th><th>Reason</th><th>Status</th><th>Native handoff</th></tr></thead>
+        <tbody>
+          {% for cr in case_rows %}
+          {% with c=cr.case %}
+          <tr{% if c.status == "open" %} class="row-escalated"{% endif %}>
+            <td><strong class="mono">{{ c.reference }}</strong><br><span class="muted small tnum">{{ c.created_at|ist }} IST</span></td>
+            <td>
+              {{ c.get_reason_display }}
+              {% if cr.is_admin_fixture %}<span class="pill">Administrative fixture retirement</span>{% endif %}
+              <br><span class="muted small">{{ c.summary|default:"—" }}</span>
+              {% if c.constraints %}<br><span class="muted small">{{ c.constraints|constraints }}</span>{% endif %}
+            </td>
+            <td>{% if c.status == "open" %}<span class="pill warn">open</span>{% else %}<span class="status-dot is-ok">{{ c.status }}</span>{% endif %}</td>
+            <td class="small">{{ c.get_handoff_status_display }}{% if c.handoff_simulated %}<br><span class="pill sim">SIMULATED</span>{% endif %}</td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>
+      </div>
+      <div>
+        <p class="empty-state-title">No escalation cases for this deal</p>
+        <p class="empty-state-copy">Automated recovery remains permitted unless the customer opts out or requests human intervention.</p>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<!-- Deal Audit Timeline -->
+<section class="panel" id="deal-audit">
+  <div class="panel-head">
+    <div>
+      <h2>Deal audit history</h2>
+      <span class="panel-sub">Chronological persisted business events for <span class="mono">{{ deal.reference }}</span>.</span>
+    </div>
+  </div>
+  {% if events_recent %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Deal audit history">
+    <table>
+      <thead><tr><th>Time (IST)</th><th>Event</th><th>Source</th></tr></thead>
+      <tbody>
+        {% for e in events_recent %}
+        <tr>
+          <td class="tnum small nowrap">{{ e.created_at|ist }}</td>
+          <td><span class="mono">{{ e.kind }}</span>{% if e.is_simulated %} <span class="pill sim">SIMULATED</span>{% endif %}</td>
+          <td class="muted small">{{ e.source }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if events_older %}
+  <div class="accordion-list border-t">
+    <details class="evidence-box">
+      <summary>
+        <span class="evidence-summary-left">
+          <svg class="evidence-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+          <span>Earlier audit events ({{ events_older|length }} more)</span>
+        </span>
+      </summary>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Earlier deal audit history">
+        <table>
+          <tbody>
+            {% for e in events_older %}
+            <tr>
+              <td class="tnum small nowrap">{{ e.created_at|ist }}</td>
+              <td><span class="mono">{{ e.kind }}</span>{% if e.is_simulated %} <span class="pill sim">SIMULATED</span>{% endif %}</td>
+              <td class="muted small">{{ e.source }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+    </div>
+    <div>
+      <p class="empty-state-title">No audit events recorded for this deal yet</p>
+      <p class="empty-state-copy">All recovery outreach, requirement briefs, quotation issues, and order confirmations are recorded here.</p>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<footer class="disclaimer-bar">
+  <strong>Rendered <span class="tnum">{{ now|ist }}</span> IST directly from PostgreSQL (strictly read-only view).</strong>
+  Persisted quotations, candidates, orders, and audit records reflect historical snapshots; current read-only catalogue evaluations are explicitly badged with their evaluation time.
+  Orders are payment-pending; no payment is collected and no revenue is claimed.
+  Retailer wholesale assumptions, margin floor, stock counts, and local delivery fee are demonstration-only settings.
+</footer>
+{% endblock %}

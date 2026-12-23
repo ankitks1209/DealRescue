@@ -1,0 +1,22 @@
+{
+  "_note": "Whole-configuration compatibility RECORDS. No retailer verification evidence exists yet, so nothing here is verified: statuses are 'unverified' (evidence missing, no customer offers) or 'unsupported'. The loader rejects any fixture that claims 'verified'. Verification is a retailer/author action recorded with evidence reference, revision, verifier, date and coverage.",
+  "required_coverage_areas": ["bios", "memory", "storage", "physical", "thermal", "power", "graphics"],
+  "core_roles": ["cpu", "motherboard", "ram", "storage", "psu", "case"],
+  "configurations": [
+    {"code": "A-NO-MONITOR", "label": "Family A, 16 GB, 1 TB (no monitor)", "family": "A", "status": "unverified",
+     "notes": "Original configuration without the optional monitor. Awaiting retailer verification evidence.",
+     "items": [{"sku": "CPU-A1", "qty": 1}, {"sku": "MB-A1", "qty": 1}, {"sku": "RAM-16", "qty": 1}, {"sku": "SSD-1T", "qty": 1}, {"sku": "PSU-1", "qty": 1}, {"sku": "CASE-1", "qty": 1}]},
+    {"code": "A-SSD512", "label": "Family A, 16 GB, 512 GB", "family": "A", "status": "unverified",
+     "notes": "Same-role storage substitution. Awaiting retailer verification evidence.",
+     "items": [{"sku": "CPU-A1", "qty": 1}, {"sku": "MB-A1", "qty": 1}, {"sku": "RAM-16", "qty": 1}, {"sku": "SSD-512", "qty": 1}, {"sku": "PSU-1", "qty": 1}, {"sku": "CASE-1", "qty": 1}]},
+    {"code": "B-SWAP", "label": "Family B CPU/motherboard, 16 GB, 512 GB", "family": "B", "status": "unverified",
+     "notes": "Multi-role CPU and motherboard swap. Awaiting retailer verification evidence.",
+     "items": [{"sku": "CPU-B1", "qty": 1}, {"sku": "MB-B1", "qty": 1}, {"sku": "RAM-16", "qty": 1}, {"sku": "SSD-512", "qty": 1}, {"sku": "PSU-1", "qty": 1}, {"sku": "CASE-1", "qty": 1}]},
+    {"code": "B-RAM8", "label": "Family B CPU/motherboard, 8 GB, 512 GB", "family": "B", "status": "unverified",
+     "notes": "Cheaper configuration with 8 GB RAM; must fail a mandatory 16 GB requirement. Awaiting retailer verification evidence.",
+     "items": [{"sku": "CPU-B1", "qty": 1}, {"sku": "MB-B1", "qty": 1}, {"sku": "RAM-8", "qty": 1}, {"sku": "SSD-512", "qty": 1}, {"sku": "PSU-1", "qty": 1}, {"sku": "CASE-1", "qty": 1}]},
+    {"code": "X-MIXED-SOCKET", "label": "Family A CPU on family B motherboard", "family": "", "status": "unsupported",
+     "notes": "Unsupported: the synthetic socket labels differ (SYN-SOCKET-1 vs SYN-SOCKET-2). Recorded as unsupported, not as a verified incompatibility finding.",
+     "items": [{"sku": "CPU-A1", "qty": 1}, {"sku": "MB-B1", "qty": 1}, {"sku": "RAM-16", "qty": 1}, {"sku": "SSD-512", "qty": 1}, {"sku": "PSU-1", "qty": 1}, {"sku": "CASE-1", "qty": 1}]}
+  ]
+}

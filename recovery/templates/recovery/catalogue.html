@@ -1,0 +1,228 @@
+{% extends "recovery/_shell.html" %}
+{% load recovery_extras %}
+{% block title %}DealRescue · Catalogue & OEM Compatibility Evidence{% endblock %}
+
+{% block sidebar_sections %}
+<div>
+  <div class="nav-group-label">On This Page</div>
+  <ul class="nav-list nav-list-sub" data-nav-indicator data-scrollspy>
+    <li class="nav-indicator" aria-hidden="true"></li>
+    <li>
+      <a class="nav-item" href="#verified-builds">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>
+          <span>Verified Builds</span>
+        </span>
+        {% if summary.oem_verified %}<span class="nav-count">{{ summary.oem_verified }}</span>{% endif %}
+      </a>
+    </li>
+    <li>
+      <a class="nav-item" href="#stock-ledger">
+        <span class="nav-item-main">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h10v3H3zM3 8h10v5H3z"/></svg>
+          <span>Stock Ledger</span>
+        </span>
+      </a>
+    </li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block header_breadcrumb %}
+<span class="breadcrumb-current">Catalogue &amp; OEM Evidence</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Hardware Catalogue &amp; OEM Compatibility Ledger</h1>
+    <p class="page-sub">Read-only inspection of verified desktop PC configurations, 7-area manufacturer compatibility evidence, and live stock availability.</p>
+  </div>
+  {% if perms.recovery.change_compatibilityconfiguration or perms.recovery.change_inventory %}
+  <div class="head-actions">
+    {% if perms.recovery.change_compatibilityconfiguration %}
+    <a class="btn" href="/admin/recovery/compatibilityconfiguration/">
+      <span>Manage Verifications</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+    </a>
+    {% endif %}
+    {% if perms.recovery.change_inventory %}
+    <a class="btn" href="/admin/recovery/inventory/">
+      <span>Edit Stock</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="metrics metrics-4">
+  <a class="metric" href="#verified-builds">
+    <div class="metric-inner">
+      <div class="metric-head">
+        <span class="metric-label">Verified OEM configs</span>
+        {% if summary.oem_verified %}<span class="metric-dot is-ok" aria-hidden="true"></span>{% endif %}
+      </div>
+      <b class="kpi-val">{{ summary.oem_verified }}</b>
+      <span class="metric-foot">Eligible in live &amp; simulated modes</span>
+    </div>
+  </a>
+  <a class="metric" href="#verified-builds">
+    <div class="metric-inner">
+      <div class="metric-head">
+        <span class="metric-label">Synthetic configs (total)</span>
+      </div>
+      <b class="kpi-val">{{ summary.synthetic_total }}</b>
+      <span class="metric-foot">Quarantined when live mode enabled</span>
+    </div>
+  </a>
+  <a class="metric" href="#stock-ledger">
+    <div class="metric-inner">
+      <div class="metric-head">
+        <span class="metric-label">Active SKUs</span>
+      </div>
+      <b class="kpi-val">{{ summary.active_products }}</b>
+      <span class="metric-foot tnum">{{ summary.oem_products }} OEM · {{ summary.synthetic_products }} synthetic</span>
+    </div>
+  </a>
+  <a class="metric" href="#stock-ledger">
+    <div class="metric-inner">
+      <div class="metric-head">
+        <span class="metric-label">Units currently held</span>
+      </div>
+      <b class="kpi-val">{{ summary.reserved_units }}</b>
+      <span class="metric-foot">Across active order reservations</span>
+    </div>
+  </a>
+</div>
+
+<section class="panel" id="verified-builds">
+  <div class="panel-head">
+    <div>
+      <h2>Verified compatibility configurations</h2>
+      <span class="panel-sub">Only retailer-verified complete core PC builds enter the bounded optimization domain. Expand any row to inspect components and 7-area evidence.</span>
+    </div>
+  </div>
+  {% if config_rows %}
+  <div class="accordion-list">
+    {% for c in config_rows %}
+    <details class="evidence-box"{% if forloop.first %} open{% endif %}>
+      <summary>
+        <div class="evidence-summary-left">
+          <svg class="evidence-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3.5L10.5 8 6 12.5"/>
+          </svg>
+          <strong>{{ c.cfg.label }}</strong>
+          <span class="pill {% if c.cfg.status == 'verified' %}ok{% else %}warn{% endif %}">{{ c.cfg.get_status_display }}</span>
+          {% if c.is_synthetic %}<span class="pill sim">SYNTHETIC</span>{% else %}<span class="pill info">OEM Verified</span>{% endif %}
+          <span class="pill">{{ c.cfg.family }}</span>
+        </div>
+        <div class="evidence-summary-right small muted">
+          <span class="mono">{% if c.cfg.evidence_reference %}{{ c.cfg.evidence_reference }} (rev {{ c.cfg.evidence_revision }}){% else %}No evidence{% endif %}</span>
+          {% if c.total_payable_paise %}<strong class="ink tnum">{{ c.total_payable_paise|inr }}</strong>{% endif %}
+        </div>
+      </summary>
+      <div class="evidence-body">
+        <p class="small muted m-0 mb-md">
+          {% if c.cfg.verified_at %}
+            Verified by <strong>{{ c.cfg.verified_by }}</strong> on <span class="tnum">{{ c.cfg.verified_at|ist }} IST</span> ·
+            Key <span class="mono">{{ c.cfg.canonical_key }}</span>
+          {% else %}
+            Not verified — excluded from optimization.
+          {% endif %}
+        </p>
+        <div class="table-wrap mb-md" tabindex="0" role="region" aria-label="{{ c.cfg.label }} components">
+          <table>
+            <thead><tr><th>SKU</th><th>Role</th><th>Manufacturer</th><th>Model</th><th>Part number</th><th class="num">Retail (incl. GST)</th></tr></thead>
+            <tbody>
+              {% for item in c.items %}
+              <tr>
+                <td class="mono"><strong>{{ item.product.sku }}</strong></td>
+                <td class="small">{{ item.product.role|role_label }}</td>
+                <td>{{ item.product.manufacturer|default:"—" }}</td>
+                <td>{{ item.product.hardware_model|default:item.product.name }}</td>
+                <td class="mono small">{{ item.product.part_number|default:"—" }}</td>
+                <td class="num">{{ item.payable_paise|inr }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if c.coverage %}
+        <div class="coverage-grid">
+          {% for area in c.coverage %}
+          <div class="coverage-cell">
+            <div class="coverage-cell-head">
+              <span>{{ area.key|coverage_label }}</span>
+              <span class="pill {% if area.status == 'evidence' %}ok{% else %}info{% endif %}">{{ area.status }}</span>
+            </div>
+            <div class="small muted">{{ area.detail }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>
+    </div>
+    <div>
+      <p class="empty-state-title">No compatibility configurations loaded yet</p>
+      <p class="empty-state-copy">Verified OEM builds must cover all 7 compatibility areas before entering the optimization domain.</p>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel" id="stock-ledger">
+  <div class="panel-head">
+    <div>
+      <h2>Component catalogue &amp; stock ledger</h2>
+      <span class="panel-sub">Observed retail selling prices (incl. GST) and real-time available stock. Private wholesale baselines are never shown here.</span>
+    </div>
+  </div>
+  {% if product_rows %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Component catalogue and stock ledger">
+    <table>
+      <thead>
+        <tr><th>SKU</th><th>Component</th><th>Role / Family</th><th>Manufacturer / Part no.</th><th class="num">Retail (incl. GST)</th><th class="num">On hand</th><th class="num">Reserved</th><th class="num">Available</th></tr>
+      </thead>
+      <tbody>
+        {% for p in product_rows %}
+        <tr>
+          <td class="mono"><strong>{{ p.product.sku }}</strong>{% if p.product.is_synthetic %}<br><span class="pill sim">SYNTHETIC</span>{% endif %}</td>
+          <td>{{ p.product.name }}{% if p.product.is_optional %} <span class="pill">Optional accessory</span>{% endif %}</td>
+          <td class="small">{{ p.product.role|role_label }}<br><span class="muted">{{ p.product.family|default:"—" }}</span></td>
+          <td class="small">{{ p.product.manufacturer|default:"—" }}<br><span class="mono muted">{{ p.product.part_number|default:"—" }}</span></td>
+          <td class="num"><strong>{{ p.retail_payable_paise|inr }}</strong></td>
+          <td class="num">{{ p.on_hand }}</td>
+          <td class="num">{% if p.reserved > 0 %}<strong class="info">{{ p.reserved }}</strong>{% else %}0{% endif %}</td>
+          <td class="num">{% if p.available <= 1 %}<strong class="warn">{{ p.available }}</strong>{% else %}{{ p.available }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h10v3H3zM3 8h10v5H3z"/></svg>
+    </div>
+    <div>
+      <p class="empty-state-title">No products loaded yet</p>
+      <p class="empty-state-copy">Load the hardware catalogue to populate retail pricing and inventory rows.</p>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<footer class="disclaimer-bar">
+  <strong>Rendered <span class="tnum">{{ now|ist }}</span> IST directly from PostgreSQL (strictly read-only view).</strong>
+  OEM specifications, part numbers, BIOS/QVL/power/thermal compatibility notes, and observed Indian retail prices are sourced from manufacturer and public listings;
+  stock quantities, margin floor, and wholesale assumptions are demonstration-only retailer settings.
+</footer>
+{% endblock %}

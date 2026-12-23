@@ -1,0 +1,12 @@
+{
+  "_note": "Hand-derived (pen and paper) from recovery/fixtures/catalogue.json and delivery.json: net x tax rate, rounded half up to a whole paisa, per line of quantity 1. TEST-ONLY. Used to cross-check the oracle's own arithmetic; never read by production code.",
+  "line_payable_paise": {
+    "CPU-A1": 2000000, "MB-A1": 1000000, "CPU-B1": 1750000, "MB-B1": 1100000, "RAM-16": 900000, "RAM-8": 450000,
+    "SSD-1T": 800000, "SSD-512": 550000, "PSU-1": 600000, "CASE-1": 450000, "MON-1": 750000
+  },
+  "delivery_payable_paise": 25000,
+  "demo_totals_paise": {
+    "A_delivered_no_monitor": 5775000, "A512_delivered_no_monitor": 5525000, "B_delivered_no_monitor": 5375000,
+    "B8_delivered_no_monitor": 4925000, "original_with_monitor_pickup": 6500000
+  }
+}

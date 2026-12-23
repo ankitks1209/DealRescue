@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 730" width="1240" height="730" role="img" aria-label="DealRescue AI System Architecture Diagram">
+  <defs>
+    <style>
+      .bg { fill: #f4f6fa; }
+      .title { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .zone { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 14; }
+      .zone-title { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #334155; letter-spacing: 0.06em; }
+      .box { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; rx: 10; }
+      .box-kipps { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.8; rx: 10; }
+      .box-core { fill: #ecfdf5; stroke: #059669; stroke-width: 1.8; rx: 10; }
+      .box-db { fill: #f0fdf4; stroke: #047857; stroke-width: 2.2; rx: 12; }
+      .box-human { fill: #fff7ed; stroke: #d97706; stroke-width: 1.8; rx: 10; }
+      .box-title { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #0f172a; }
+      .box-sub { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #475569; }
+      .mono { font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #1e293b; }
+      .edge-comm { fill: none; stroke: #2563eb; stroke-width: 2.2; marker-end: url(#arrow-blue); }
+      .edge-comm-bi { fill: none; stroke: #2563eb; stroke-width: 2.2; marker-end: url(#arrow-blue); marker-start: url(#arrow-blue-start); }
+      .edge-sync { fill: none; stroke: #7c3aed; stroke-width: 2.2; stroke-dasharray: 7 4; marker-end: url(#arrow-purple); }
+      .edge-auth { fill: none; stroke: #059669; stroke-width: 2.4; marker-end: url(#arrow-green); }
+      .edge-handoff { fill: none; stroke: #d97706; stroke-width: 2.2; stroke-dasharray: 5 3; marker-end: url(#arrow-amber); }
+      .lbl { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1e293b; }
+      .lbl-blue { fill: #1d4ed8; }
+      .lbl-purple { fill: #6d28d9; }
+      .lbl-green { fill: #047857; }
+      .lbl-amber { fill: #b45309; }
+      .legend-bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 10; }
+    </style>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-blue-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 10 1 L 0 5 L 10 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" x="0" y="0" width="1240" height="730"/>
+
+  <!-- Header -->
+  <text class="title" x="32" y="40">DealRescue AI — Architecture &amp; Authority Boundaries</text>
+  <text class="subtitle" x="32" y="62">Kipps.AI powers WhatsApp dialogue, native handoff, and CMS/Contacts projection · Django 5.2 + PostgreSQL 18.7 hold sole commercial &amp; consent authority</text>
+
+  <!-- Zone 1: Customer & Kipps Cloud -->
+  <rect class="zone" x="28" y="84" width="356" height="552"/>
+  <text class="zone-title" x="48" y="108">CUSTOMER CHANNEL &amp; KIPPS.AI PLATFORM</text>
+
+  <!-- Box: Customer WhatsApp -->
+  <rect class="box" x="62" y="128" width="302" height="82"/>
+  <text class="box-title" x="78" y="153">Customer WhatsApp</text>
+  <text class="box-sub" x="78" y="172">Stalled custom-PC buyer · Natural language constraints</text>
+  <text class="box-sub" x="78" y="190">Explicit CONFIRM BR-... / CONFIRM Q-... · STOP opt-out</text>
+
+  <!-- Box: Kipps WhatsApp Agent -->
+  <rect class="box-kipps" x="62" y="252" width="302" height="114"/>
+  <text class="box-title" x="78" y="277">Kipps.AI WhatsApp Agent</text>
+  <text class="box-sub" x="78" y="296">Gemini NLU · 7 Approved HTTPS API Functions</text>
+  <text class="box-sub" x="78" y="314">WhatsApp Templates (outreach / brief / offer)</text>
+  <text class="box-sub" x="78" y="332">Native Assign to Human Agent (manual_reply_enabled)</text>
+  <text class="mono" x="78" y="352">Q0 · Q1 · Q3 Context · Q4 Handoff Verified</text>
+
+  <!-- Box: Kipps Contacts / CMS -->
+  <rect class="box-kipps" x="62" y="408" width="302" height="118"/>
+  <text class="box-title" x="78" y="433">Kipps Contacts / CMS</text>
+  <text class="box-sub" x="78" y="452">6 Custom Fields (dr_deal_ref, dr_recovery_stage, ...)</text>
+  <text class="box-sub" x="78" y="470">5 Lifecycle Tags (stalled · active · escalated · opt-out)</text>
+  <text class="box-sub" x="78" y="488">Follow-Up Filtering (POST /api/v1/contacts/filter/)</text>
+  <text class="mono" x="78" y="508">Q5 Scoped Live Sync &amp; Filter Verified (0.0 cr)</text>
+
+  <!-- Box: Native Human Handoff -->
+  <rect class="box-human" x="62" y="556" width="302" height="60"/>
+  <text class="box-title" x="78" y="581">Native Human Handoff (Kipps Inbox)</text>
+  <text class="box-sub" x="78" y="600">Per-conversation AI suspension · Retailer manual takeover</text>
+
+  <!-- Zone 2: Isolated Backend & Authoritative Commercial Core -->
+  <rect class="zone" x="450" y="84" width="444" height="552"/>
+  <text class="zone-title" x="470" y="108">DEALRESCUE AUTHORITATIVE BACKEND (DJANGO 5.2)</text>
+
+  <!-- Box: Seven-Function Public API -->
+  <rect class="box-core" x="470" y="128" width="404" height="122"/>
+  <text class="box-title" x="486" y="153">Seven-Function Backend API (Isolated HTTPS)</text>
+  <text class="box-sub" x="486" y="172">Cloudflare Tunnel -&gt; config.urls_kipps_public (Admin/UI = 404)</text>
+  <text class="mono" x="486" y="193">get_deal_context · find_alternatives · create_revised_quote</text>
+  <text class="mono" x="486" y="210">present_original_offer · confirm_order · escalate_deal</text>
+  <text class="mono" x="486" y="227">close_recovery   (Bearer Auth · Zero autonomous discounts)</text>
+
+  <!-- Box: Django Commercial Services -->
+  <rect class="box-core" x="470" y="282" width="404" height="136"/>
+  <text class="box-title" x="486" y="307">Deterministic Recovery &amp; Commercial Services</text>
+  <text class="box-sub" x="486" y="326">quoting · pricing · terms · presentation · orders · discounts</text>
+  <text class="box-sub" x="486" y="345">• Integer INR paise + half-up GST + dual margin floors</text>
+  <text class="box-sub" x="486" y="363">• OEM 7-area compatibility allowlist + bounded enumeration</text>
+  <text class="box-sub" x="486" y="381">• Atomic Payment-pending order + 6-SKU hold + idempotency</text>
+  <text class="box-sub" x="486" y="399">• Account-wide STOP precedence · Deal-only decline (D-07)</text>
+
+  <!-- Box: PostgreSQL Authoritative State -->
+  <rect class="box-db" x="470" y="458" width="404" height="158"/>
+  <text class="box-title" x="486" y="485">PostgreSQL 18.7 — Sole Authoritative State</text>
+  <text class="box-sub" x="486" y="506">Least-privilege runtime (DML) &amp; owner (DDL) role separation</text>
+  <text class="box-sub" x="486" y="525">READ COMMITTED · Canonical lock order · Deferred triggers</text>
+  <text class="box-sub" x="486" y="544">Compatibility fingerprint freeze · Inventory conservation</text>
+  <text class="box-sub" x="486" y="563">Session advisory locks for Contacts sync · Audit log</text>
+  <text class="mono" x="486" y="588">824/824 Passing PG Tests · Isolated dev / demo / test DBs</text>
+
+  <!-- Zone 3: Retailer Operations & Automation Worker -->
+  <rect class="zone" x="946" y="84" width="266" height="552"/>
+  <text class="zone-title" x="964" y="108">RETAILER &amp; WORKER LAYER</text>
+
+  <!-- Box: Retailer Operations Console -->
+  <rect class="box" x="964" y="128" width="230" height="186"/>
+  <text class="box-title" x="978" y="153">Retailer Operations Console</text>
+  <text class="box-sub" x="978" y="172">Loopback-only · Read-only GETs</text>
+  <text class="box-sub" x="978" y="192">• Operations Overview &amp; Pipeline</text>
+  <text class="box-sub" x="978" y="210">• Action Inbox (Human review)</text>
+  <text class="box-sub" x="978" y="228">• Deal Optimization Workspace</text>
+  <text class="box-sub" x="978" y="246">• OEM Compatibility Ledger</text>
+  <text class="box-sub" x="978" y="266">• Permission-gated Django Admin</text>
+  <text class="box-sub" x="978" y="284">  (Quote · LineDiscount · Release)</text>
+
+  <!-- Box: Automated Worker -->
+  <rect class="box" x="964" y="346" width="230" height="136"/>
+  <text class="box-title" x="978" y="371">Automated Sync &amp; Follow-Up</text>
+  <text class="mono" x="978" y="391">manage.py process_recoveries</text>
+  <text class="box-sub" x="978" y="411">• Durable stalled-quote dispatch</text>
+  <text class="box-sub" x="978" y="429">• Presentation &amp; delivery lookup</text>
+  <text class="box-sub" x="978" y="447">• Post-tx Kipps Contacts sync</text>
+  <text class="box-sub" x="978" y="465">• Follow-up segment validation</text>
+
+  <!-- Box: Demo Simulator -->
+  <rect class="box-human" x="964" y="510" width="230" height="106"/>
+  <text class="box-title" x="978" y="535">Simulated Customer Console</text>
+  <text class="box-sub" x="978" y="554">DEALRESCUE_ENV=demo only</text>
+  <text class="box-sub" x="978" y="572">(HTTP 404 in dev/live/public)</text>
+  <text class="box-sub" x="978" y="590">Drives exact commercial services</text>
+  <text class="box-sub" x="978" y="605">with explicit SIMULATED badges</text>
+
+  <!-- ARROWS -->
+  <!-- Customer WA <-> Kipps WA Agent -->
+  <path class="edge-comm-bi" d="M 213 210 L 213 250"/>
+  <text class="lbl lbl-blue" x="223" y="234">WhatsApp</text>
+
+  <!-- Kipps WA Agent <-> 7-Function API -->
+  <path class="edge-comm-bi" d="M 364 295 C 416 295, 416 190, 468 190"/>
+  <text class="lbl lbl-blue" x="387" y="182">HTTPS JSON</text>
+
+  <!-- 7-Function API -> Services -->
+  <path class="edge-auth" d="M 672 250 L 672 280"/>
+
+  <!-- Services -> PostgreSQL -->
+  <path class="edge-auth" d="M 672 418 L 672 456"/>
+  <text class="lbl lbl-green" x="682" y="441">Atomic Locks &amp; Audit</text>
+
+  <!-- Services -> Kipps Contacts (One-way Sync outside tx) -->
+  <path class="edge-sync" d="M 470 376 C 414 376, 418 466, 366 466"/>
+  <text class="lbl lbl-purple" x="386" y="410">1-Way Sync</text>
+  <text class="lbl lbl-purple" x="390" y="424">(Post-Tx)</text>
+
+  <!-- Kipps WA Agent -> Native Human Handoff (clean left gutter, zero overlap) -->
+  <path class="edge-handoff" d="M 62 325 C 40 325, 40 586, 60 586"/>
+  <text class="lbl lbl-amber" x="48" y="546">Manual Pause</text>
+
+  <!-- Retailer Console -> Services (Admin mutations) -->
+  <path class="edge-auth" d="M 964 232 C 918 232, 918 320, 876 320"/>
+  <text class="lbl lbl-green" x="902" y="224">Admin</text>
+
+  <!-- Worker -> Services -->
+  <path class="edge-auth" d="M 964 388 L 876 388"/>
+  <text class="lbl lbl-green" x="902" y="380">Cycle</text>
+
+  <!-- Worker -> Kipps Contacts (via Services) -->
+  <path class="edge-sync" d="M 964 446 C 916 446, 916 408, 876 408"/>
+
+  <!-- Simulator -> Services -->
+  <path class="edge-comm" d="M 964 560 C 912 560, 918 398, 876 398"/>
+
+  <!-- Legend -->
+  <rect class="legend-bg" x="28" y="654" width="1184" height="54"/>
+  <text class="zone-title" x="46" y="685">LEGEND</text>
+
+  <line x1="126" y1="681" x2="170" y2="681" class="edge-comm"/>
+  <text class="lbl lbl-blue" x="178" y="685">Customer / Agent Communication (HTTPS / WhatsApp)</text>
+
+  <line x1="490" y1="681" x2="534" y2="681" class="edge-sync"/>
+  <text class="lbl lbl-purple" x="542" y="685">One-Way CMS Synchronization &amp; Filtering (Post-Tx)</text>
+
+  <line x1="846" y1="681" x2="890" y2="681" class="edge-auth"/>
+  <text class="lbl lbl-green" x="898" y="685">Authoritative State</text>
+
+  <line x1="1032" y1="681" x2="1076" y2="681" class="edge-handoff"/>
+  <text class="lbl lbl-amber" x="1084" y="685">Native Handoff</text>
+</svg>

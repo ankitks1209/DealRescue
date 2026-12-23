@@ -1,0 +1,183 @@
+{% extends "recovery/_shell.html" %}
+{% load recovery_extras %}
+{% block title %}DealRescue · Retailer Action Inbox{% endblock %}
+
+{% block header_breadcrumb %}
+<a href="{% url 'recovery:dashboard' %}">Operations Overview</a>
+<svg class="icon-sm muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+<span class="breadcrumb-current">Action Inbox</span>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Retailer Action Inbox</h1>
+    <p class="page-sub">Human-review interventions, discount requests, and delivery exceptions. Administrative fixture retirements are separated from customer interventions.</p>
+  </div>
+  <div class="head-actions">
+    {% if perms.recovery.change_escalationcase %}
+    <a class="btn" href="/admin/recovery/escalationcase/">
+      <span>Manage Cases in Admin</span>
+      <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Segmented Queue Tabs -->
+<div class="tab-bar" role="navigation" aria-label="Action inbox queues">
+  <a class="tab-item{% if tab == 'open' %} active{% endif %}" href="{% url 'recovery:inbox' %}?tab=open&reason={{ reason_filter }}&origin={{ origin_filter }}">
+    <span>Open Interventions</span>
+    <span class="stage-chip-count">{{ tab_counts.open }}</span>
+  </a>
+  <a class="tab-item{% if tab == 'resolved' %} active{% endif %}" href="{% url 'recovery:inbox' %}?tab=resolved&reason={{ reason_filter }}&origin={{ origin_filter }}">
+    <span>Resolved Interventions</span>
+    <span class="stage-chip-count">{{ tab_counts.resolved }}</span>
+  </a>
+  <a class="tab-item{% if tab == 'admin' %} active{% endif %}" href="{% url 'recovery:inbox' %}?tab=admin&reason={{ reason_filter }}&origin={{ origin_filter }}">
+    <span>Administrative Records</span>
+    <span class="stage-chip-count">{{ tab_counts.admin }}</span>
+  </a>
+  <a class="tab-item{% if tab == 'all' %} active{% endif %}" href="{% url 'recovery:inbox' %}?tab=all&reason={{ reason_filter }}&origin={{ origin_filter }}">
+    <span>All</span>
+    <span class="stage-chip-count">{{ tab_counts.all }}</span>
+  </a>
+</div>
+
+<!-- Reason & Origin Filters -->
+<form class="filter-bar" method="get" action="{% url 'recovery:inbox' %}" aria-label="Filter action inbox">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <div class="filter-group is-grow">
+    <label class="filter-label" for="inbox-reason">Escalation reason</label>
+    <select class="filter-select" id="inbox-reason" name="reason">
+      <option value="all"{% if reason_filter == 'all' %} selected{% endif %}>All reasons</option>
+      {% for key, label in reason_choices %}
+      <option value="{{ key }}"{% if reason_filter == key %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-group">
+    <label class="filter-label" for="inbox-origin">Record origin</label>
+    <select class="filter-select" id="inbox-origin" name="origin">
+      {% for key, label in origin_choices %}
+      <option value="{{ key }}"{% if origin_filter == key %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button class="btn btn-primary" type="submit">Apply</button>
+    {% if has_filters %}
+    <a class="btn" href="{% url 'recovery:inbox' %}?tab={{ tab }}">Reset filters</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if items %}
+<div class="case-list">
+  {% for item in items %}
+  {% with c=item.case %}
+  <article class="case-card{% if c.status == 'open' %} is-open{% endif %}" data-case="{{ c.reference }}">
+    <div class="case-card-head">
+      <div>
+        <div class="pill-row">
+          <strong class="mono">{{ c.reference }}</strong>
+          {% if c.status == "open" %}
+            <span class="pill warn">Open · Automation paused</span>
+          {% elif item.is_admin_fixture %}
+            <span class="pill">Administrative fixture retirement</span>
+          {% else %}
+            <span class="pill ok">Resolved</span>
+          {% endif %}
+          <span class="pill info">{{ c.get_reason_display }}</span>
+          {% if c.deal.is_synthetic %}<span class="pill">Synthetic</span>{% else %}<span class="pill ok">Non-synthetic</span>{% endif %}
+        </div>
+        <div class="small muted mt-xs">
+          Deal <a class="mono" href="{% url 'recovery:deal_detail' c.deal.reference %}"><strong>{{ c.deal.reference }}</strong></a>
+          · Customer <span class="mono">{{ c.customer.masked_phone }}</span>
+          {% if item.original_quote %} · Original <span class="mono">{{ item.original_quote.reference }}</span> (<strong class="tnum">{{ item.original_quote.total_payable_paise|inr }}</strong>){% endif %}
+          {% if item.latest_revised %} · Revised <span class="mono">{{ item.latest_revised.reference }}</span> (<strong class="tnum">{{ item.latest_revised.total_payable_paise|inr }}</strong>){% endif %}
+        </div>
+      </div>
+      <div class="small muted tnum">
+        Opened {{ c.created_at|ist }} IST
+        {% if c.resolved_at %}<br>Resolved {{ c.resolved_at|ist }} IST{% endif %}
+      </div>
+    </div>
+
+    <div class="case-card-body">
+      <div>
+        <strong>Summary:</strong> {{ c.summary|default:"No additional summary recorded." }}
+      </div>
+      {% if c.constraints %}
+      <div class="small muted">
+        <strong>Reported hints (unverified):</strong> {{ c.constraints|constraints }}
+      </div>
+      {% endif %}
+      <div class="pill-row small">
+        <span class="muted">Native handoff:</span>
+        <strong>{{ c.get_handoff_status_display }}</strong>
+        {% if c.handoff_simulated %}<span class="pill sim">SIMULATED</span>{% endif %}
+        <span class="muted">· Source: <span class="mono">{{ c.source }}</span></span>
+      </div>
+      <div class="case-guidance">
+        <strong>Next step:</strong> {{ item.guidance_summary }}
+      </div>
+    </div>
+
+    <div class="case-card-foot">
+      <a class="btn btn-sm" href="{% url 'recovery:deal_detail' c.deal.reference %}">
+        <span>Inspect Deal Workspace</span>
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+      </a>
+      <div class="head-actions">
+        {% if env == "demo" and not live_enabled and perms.recovery.change_deal %}
+        <a class="btn btn-sm" href="{% url 'recovery:demo_simulator' c.deal.reference %}">Simulated Customer Console</a>
+        {% endif %}
+        {% if item.admin_hint and item.admin_hint.2 == "add_linediscount" and perms.recovery.add_linediscount %}
+        <a class="btn btn-sm btn-primary" href="{{ item.admin_hint.1 }}">{{ item.admin_hint.0 }}</a>
+        {% elif item.admin_hint and item.admin_hint.2 == "add_deliveryaddress" and perms.recovery.add_deliveryaddress %}
+        <a class="btn btn-sm" href="{{ item.admin_hint.1 }}">{{ item.admin_hint.0 }}</a>
+        {% endif %}
+        {% if perms.recovery.change_escalationcase %}
+        <a class="btn btn-sm" href="/admin/recovery/escalationcase/{{ c.pk }}/change/">
+          <span>{% if c.status == "open" %}Resolve in Admin{% else %}View in Admin{% endif %}</span>
+          <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4L5.5 10.5"/></svg>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+  {% endwith %}
+  {% endfor %}
+</div>
+{% else %}
+<section class="panel">
+  <div class="empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>
+    </div>
+    <div>
+      {% if has_filters %}
+      <p class="empty-state-title">No cases match these filters</p>
+      <p class="empty-state-copy">Try clearing the escalation reason or origin filter to view all cases in this queue.</p>
+      <div class="mt-sm"><a class="btn btn-sm" href="{% url 'recovery:inbox' %}?tab={{ tab }}">Reset filters</a></div>
+      {% elif tab == "open" %}
+      <p class="empty-state-title">Inbox clear — 0 open customer interventions</p>
+      <p class="empty-state-copy">Price-concession requests, unsupported delivery zones, and customer handoffs will appear here whenever human action is needed.</p>
+      {% elif tab == "admin" %}
+      <p class="empty-state-title">No administrative fixture retirement records</p>
+      <p class="empty-state-copy">Only explicitly identified fixture retirements appear here; genuine staff-originated customer interventions remain in Open or Resolved queues.</p>
+      {% else %}
+      <p class="empty-state-title">No cases recorded in this queue</p>
+      <p class="empty-state-copy">Escalated deals and resolved interventions are tracked here with their full audit history.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<footer class="disclaimer-bar">
+  <strong>Rendered <span class="tnum">{{ now|ist }}</span> IST directly from PostgreSQL (read-only view).</strong>
+  Case resolution, line discounts, and address verification execute through permission-gated Django Admin services.
+</footer>
+{% endblock %}
