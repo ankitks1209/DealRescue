@@ -14,7 +14,6 @@
   </p>
 
   <p>
-    <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-1d4ed8?style=flat-square" /></a>
     <img alt="PostgreSQL Tests: 824/824" src="https://img.shields.io/badge/PostgreSQL%20Tests-824%2F824-0f172a?style=flat-square" />
     <img alt="Kipps.AI Track: Sales" src="https://img.shields.io/badge/Kipps.AI-Sales%20Track-2563eb?style=flat-square" />
     <img alt="Live Mode Default: Disabled" src="https://img.shields.io/badge/Live%20Mode-Disabled%20by%20Default-475569?style=flat-square" />
@@ -216,8 +215,7 @@ Full qualification matrix and disclosures: **[docs/QUALIFICATION_SUMMARY.md](doc
 
 ---
 
-## Author & License
+## Author
 
 - **Author:** Ankit Kumar Singh
-- **License:** [MIT License](LICENSE) (`Copyright (c) 2026 Ankit Kumar Singh`)
 - **Provenance & Third-Party Notices:** Clean public release snapshot derived from accepted engineering checkpoint `edb03191095bd6df9c4166fb6159ce8de0ca6ba3` ([docs/RELEASE_PROVENANCE.md](docs/RELEASE_PROVENANCE.md)). Built with Django (BSD-3-Clause), PostgreSQL (PostgreSQL License), Psycopg 3 (LGPL-3.0), HTTPX/AnyIO/httpcore/h11 (BSD-3-Clause/MIT), and the Kipps.AI platform APIs.
